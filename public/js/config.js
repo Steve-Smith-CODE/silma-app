@@ -2,6 +2,7 @@
 // No contiene secretos ni llama directamente a Open-Meteo.
 
 export const DEFAULT_API_BASE_URL = 'http://localhost:8787';
+export const STAGING_API_BASE_URL = 'https://silma-api-staging.recetario-ayacuchano.workers.dev';
 
 export const AYACUCHO_MAP = Object.freeze({
   center: Object.freeze([-13.95, -74.15]),
@@ -80,8 +81,13 @@ export const FRESHNESS_META = Object.freeze({
  */
 export function resolveApiBaseUrl({ explicit, doc = globalThis.document, loc = globalThis.location } = {}) {
   const metaContent = doc?.querySelector?.('meta[name="silma-api-base"]')?.getAttribute?.('content');
-  const originFallback =
-    loc?.origin && /^https?:\/\//i.test(loc.origin) ? loc.origin : DEFAULT_API_BASE_URL;
+  const host = loc?.hostname ?? '';
+  const isPagesHost = host.endsWith('.pages.dev');
+  const originFallback = isPagesHost
+    ? STAGING_API_BASE_URL
+    : loc?.origin && /^https?:\/\//i.test(loc.origin)
+      ? loc.origin
+      : DEFAULT_API_BASE_URL;
   const candidate = (explicit || metaContent || originFallback).trim();
   if (!/^https?:\/\/[^/\s]+/i.test(candidate) || candidate.includes('REEMPLAZAR_')) {
     throw new Error('URL base de API no configurada o inválida');
