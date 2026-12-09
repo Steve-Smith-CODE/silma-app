@@ -1,4 +1,4 @@
-// Componentes reutilizables de SILMA (DOM seguro vía createEl/textContent).
+// Componentes reutilizables de SILMA estilo Google Weather / Maps M3 (DOM seguro vía createEl/textContent).
 
 import { createEl } from '../utils/dom.js';
 import {
@@ -27,6 +27,71 @@ export function buildStatusChip(level, apiLabel) {
   ]);
 }
 
+function chooseWeatherIcon(summary) {
+  if (!summary.hasUsableData || !summary.maxProvince) return 'cloud_off';
+  const mm = summary.maxProvince.precipitation_mm;
+  if (mm >= 15) return 'thunderstorm';
+  if (mm >= 7.5) return 'rainy';
+  if (mm > 0) return 'water_drop';
+  return 'partly_cloudy_day';
+}
+
+/**
+ * Tarjeta hero meteorológica inspirada en Google Weather para S01.
+ */
+export function buildWeatherHero(summary, metadata) {
+  const snap = metadata?.snapshot ?? null;
+  const fresh = getFreshnessBanner(metadata);
+  const maxProv = summary.maxProvince;
+  const peakText = maxProv ? formatPrecipitation(maxProv.precipitation_mm, maxProv.unit) : MISSING_VALUE;
+  const peakSubtitle = maxProv
+    ? `Máximo regional hoy: ${maxProv.name} (${maxProv.capital ?? 'capital'})`
+    : fresh.freshness === 'caducado'
+      ? 'Último pronóstico caducado (mostrado en gris solo como referencia)'
+      : 'Esperando la primera actualización automática del pronóstico';
+
+  const heroMain = createEl('div', { className: 'weather-hero-main' }, [
+    createEl('div', { className: 'weather-hero-icon' }, [buildIcon(chooseWeatherIcon(summary), true)]),
+    createEl('div', {}, [
+      createEl('div', { className: 't-label-md text-muted' }, ['AYACUCHO · PRONÓSTICO DIARIO (24 H)']),
+      createEl('div', { className: 'weather-hero-metric' }, [peakText]),
+      createEl('p', { className: 't-body-md text-muted', style: null }, [peakSubtitle]),
+      createEl('div', { className: 'weather-hero-meta' }, [
+        createEl('span', { className: 'meta-pill tabular-nums' }, [
+          buildIcon('calendar_today'),
+          `Fecha: ${formatForecastDate(snap?.forecast_date)}`,
+        ]),
+        createEl('span', { className: 'meta-pill' }, [buildIcon(fresh.icon), fresh.label]),
+        createEl('span', { className: 'meta-pill' }, ['Open-Meteo · CC BY 4.0']),
+      ]),
+    ]),
+  ]);
+
+  const activeAlerts = summary.counts.umbral_alto + summary.counts.vigilancia;
+  const summaryLine = !summary.hasUsableData
+    ? 'Sin provincias evaluables en estado vigente.'
+    : activeAlerts > 0
+      ? `${activeAlerts} provincia(s) superan el umbral referencial de demostración.`
+      : 'Todas las provincias se mantienen por debajo de 7.5 mm/día en el pronóstico vigente.';
+
+  const heroSide = createEl('div', { className: 'weather-hero-side' }, [
+    createEl('div', { className: 't-title-md' }, ['Estado regional referencial']),
+    createEl('p', { className: 't-body-md text-muted' }, [summaryLine]),
+    createEl('div', { className: 'filter-bar' }, [
+      createEl('a', { className: 'btn btn-primary', href: 'mapa.html' }, [
+        buildIcon('map'),
+        createEl('span', {}, ['Explorar mapa']),
+      ]),
+      createEl('a', { className: 'btn btn-tonal', href: 'reportes.html' }, [
+        buildIcon('bar_chart'),
+        createEl('span', {}, ['Ver reporte diario']),
+      ]),
+    ]),
+  ]);
+
+  return createEl('article', { className: 'weather-hero' }, [heroMain, heroSide]);
+}
+
 export function buildKpiCards(summary, metadata) {
   const isNoData = metadata?.freshness === 'sin_datos';
   const val = (n) => (isNoData ? MISSING_VALUE : String(n));
@@ -39,7 +104,7 @@ export function buildKpiCards(summary, metadata) {
   ];
 
   return defs.map((item) =>
-    createEl('article', { className: 'kpi-card' }, [
+    createEl('article', { className: 'kpi-card', dataset: { tone: item.tone } }, [
       createEl('div', { className: 'kpi-head' }, [
         createEl('span', {}, [item.label]),
         createEl('span', { className: 'kpi-icon', dataset: { tone: item.tone } }, [buildIcon(item.icon, true)]),
@@ -86,12 +151,16 @@ export function buildProvincesTable(provinces, metadata) {
   ]);
 }
 
-export function buildProvinceDrawerContent(p, metadata) {
+export function buildProvinceDrawerContent(p, metadata, { onCopyCoords } = {}) {
   const snap = metadata?.snapshot ?? null;
   const freshness = getFreshnessBanner(metadata).label;
+  const coordsLabel = `${p.point.lat.toFixed(4)}, ${p.point.lon.toFixed(4)}`;
+
   const dl = createEl('dl', { className: 'kv-list' }, [
     createEl('dt', {}, ['Acumulado diario (24 h)']),
     createEl('dd', { className: 'tabular-nums' }, [formatPrecipitation(p.precipitation_mm, p.unit)]),
+    createEl('dt', {}, ['UBIGEO (INEI)']),
+    createEl('dd', { className: 'tabular-nums' }, [p.ubigeo ?? 'Por validar']),
     createEl('dt', {}, ['Umbrales (demo v0.1)']),
     createEl('dd', { className: 'tabular-nums' }, [
       `Vig. ≥ ${p.thresholds?.yellow_mm ?? 7.5} mm · Alto ≥ ${p.thresholds?.red_mm ?? 15} mm`,
@@ -108,6 +177,22 @@ export function buildProvinceDrawerContent(p, metadata) {
     createEl('dd', {}, [`${snap?.source?.provider ?? 'Open-Meteo'} (${snap?.source?.license ?? 'CC BY 4.0'})`]),
   ]);
 
+  const actions = [
+    createEl('a', { className: 'btn btn-primary', href: `provincias.html?id=${encodeURIComponent(p.id)}` }, [
+      buildIcon('open_in_new'),
+      createEl('span', {}, ['Ver detalle completo']),
+    ]),
+  ];
+
+  if (onCopyCoords) {
+    const copyBtn = createEl('button', { type: 'button', className: 'btn btn-outlined' }, [
+      buildIcon('content_copy'),
+      createEl('span', {}, ['Copiar coordenadas']),
+    ]);
+    copyBtn.addEventListener('click', () => onCopyCoords(coordsLabel, p.name));
+    actions.push(copyBtn);
+  }
+
   return [
     createEl('div', { className: 'card-header' }, [
       createEl('div', {}, [
@@ -120,10 +205,7 @@ export function buildProvinceDrawerContent(p, metadata) {
     createEl('p', { className: 't-body-sm text-muted' }, [
       'Un punto no representa toda la provincia. Información referencial basada en pronóstico numérico.',
     ]),
-    createEl('a', { className: 'btn btn-primary', href: `provincias.html?id=${encodeURIComponent(p.id)}` }, [
-      buildIcon('open_in_new'),
-      createEl('span', {}, ['Ver detalle completo']),
-    ]),
+    createEl('div', { className: 'filter-bar' }, actions),
   ];
 }
 

@@ -14,6 +14,7 @@ import {
   buildProvinceDrawerContent,
   buildProvincesTable,
   buildStatusChip,
+  buildWeatherHero,
 } from './components/ui.js';
 import { createEl, replaceChildrenSafe } from './utils/dom.js';
 import { buildDailyReportCsv } from './utils/csv.js';
@@ -65,6 +66,7 @@ function handleApiFailure(err, retryFn) {
 
 // ──────────────────── S01: Inicio / Dashboard ────────────────────
 function initInicio() {
+  const heroHost = document.getElementById('weather-hero-host');
   const kpiGrid = document.getElementById('kpi-grid');
   const rankingList = document.getElementById('ranking-list');
   const mapEl = document.getElementById('dashboard-map');
@@ -104,6 +106,7 @@ function initInicio() {
 
       const provinces = geo.features.map((f) => f.properties);
       const summary = summarizeProvinces(provinces, geo.metadata);
+      if (heroHost) replaceChildrenSafe(heroHost, [buildWeatherHero(summary, geo.metadata)]);
       replaceChildrenSafe(kpiGrid, buildKpiCards(summary, geo.metadata));
 
       mapCtrl?.update(geo);
@@ -152,13 +155,22 @@ function initMapa() {
   let lastGeo = null;
   let tableMode = false;
 
+  const copyCoords = async (coords, name) => {
+    try {
+      await navigator.clipboard?.writeText?.(coords);
+      shell.showSnackbar(`Coordenadas de ${name} copiadas: ${coords}`);
+    } catch {
+      shell.showSnackbar(`Coordenadas de ${name}: ${coords}`);
+    }
+  };
+
   const mapCtrl =
     globalThis.L && mapEl
       ? createMapController({
           leaflet: globalThis.L,
           container: mapEl,
           onSelectProvince: (p) => {
-            replaceChildrenSafe(detailPanel, buildProvinceDrawerContent(p, lastGeo?.metadata));
+            replaceChildrenSafe(detailPanel, buildProvinceDrawerContent(p, lastGeo?.metadata, { onCopyCoords: copyCoords }));
           },
           onTileError: () => {
             if (tileWarning) {
@@ -222,7 +234,7 @@ function initMapa() {
       shell.renderFreshness(lastGeo.metadata);
       applyFilters();
       const first = lastGeo.features[0]?.properties;
-      if (first) replaceChildrenSafe(detailPanel, buildProvinceDrawerContent(first, lastGeo.metadata));
+      if (first) replaceChildrenSafe(detailPanel, buildProvinceDrawerContent(first, lastGeo.metadata, { onCopyCoords: copyCoords }));
     } catch (err) {
       handleApiFailure(err, load);
     }
@@ -461,18 +473,40 @@ function initDetalleProvincia(id) {
 
       if (globalThis.L) {
         miniMapCtrl?.destroy();
-        miniMapCtrl = createMapController({ leaflet: globalThis.L, container: miniMapEl });
-        miniMapCtrl.update({
-          type: 'FeatureCollection',
-          features: [
-            {
-              type: 'Feature',
-              id: p.id,
-              geometry: { type: 'Point', coordinates: [p.point.lon, p.point.lat] },
-              properties: p,
-            },
-          ],
-        });
+        const L = globalThis.L;
+        const mini = L.map(miniMapEl, { center: [p.point.lat, p.point.lon], zoom: 11 });
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '© OpenStreetMap contributors',
+          maxZoom: 15,
+        }).addTo(mini);
+        L.circleMarker([p.point.lat, p.point.lon], {
+          radius: 9,
+          fillColor: '#1A73E8',
+          color: '#FFFFFF',
+          weight: 2.5,
+          fillOpacity: 1,
+        })
+          .bindTooltip(`${p.name} (${p.capital ?? 'capital'})`, { direction: 'top' })
+          .addTo(mini);
+        if (p.grid && Number.isFinite(p.grid.lat) && Number.isFinite(p.grid.lon)) {
+          L.circleMarker([p.grid.lat, p.grid.lon], {
+            radius: 7,
+            fillColor: '#5F6368',
+            color: '#FFFFFF',
+            weight: 2,
+            fillOpacity: 0.9,
+          })
+            .bindTooltip(`Celda Open-Meteo (${formatDistanceKm(p.grid.distance_km)})`, { direction: 'top' })
+            .addTo(mini);
+          L.polyline(
+            [
+              [p.point.lat, p.point.lon],
+              [p.grid.lat, p.grid.lon],
+            ],
+            { color: '#1A73E8', weight: 2, dashArray: '6 6', opacity: 0.8 },
+          ).addTo(mini);
+        }
+        miniMapCtrl = { destroy: () => mini.remove() };
       }
     } catch (err) {
       replaceChildrenSafe(content, [

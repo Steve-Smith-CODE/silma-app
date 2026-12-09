@@ -1,6 +1,18 @@
 /* SILMA — Breakpoints responsive (1440 / 1280 / 768 / 390 / 320 px) e impresión */
 
 @media (max-width: 1200px) {
+  .weather-hero {
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+
+  .weather-hero-side {
+    border-left: 0;
+    border-top: 1px solid var(--outline-variant);
+    padding-left: 0;
+    padding-top: var(--space-4);
+  }
+
   .kpi-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -49,6 +61,27 @@
   .main-content {
     padding: var(--space-4);
     padding-bottom: calc(var(--bottom-nav-height) + var(--space-6));
+  }
+
+  .weather-hero {
+    padding: var(--space-4);
+  }
+
+  .weather-hero-main {
+    gap: var(--space-3);
+  }
+
+  .weather-hero-icon {
+    width: 56px;
+    height: 56px;
+  }
+
+  .weather-hero-icon .material-symbols-rounded {
+    font-size: 32px;
+  }
+
+  .weather-hero-metric {
+    font-size: 2.25rem;
   }
 
   .kpi-grid {

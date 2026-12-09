@@ -3,8 +3,20 @@ import assert from 'node:assert/strict';
 import { resolveApiBaseUrl } from '../../public/js/config.js';
 import { createThemeManager, THEME_STORAGE_KEY } from '../../public/js/theme/theme.js';
 
-test('resolveApiBaseUrl rechaza marcadores REEMPLAZAR_ y esquemas inválidos', () => {
+test('resolveApiBaseUrl rechaza marcadores REEMPLAZAR_ y enruta Pages prod/staging/local', () => {
   assert.equal(resolveApiBaseUrl({ explicit: 'https://api.ejemplo.dev/' }), 'https://api.ejemplo.dev');
+  assert.equal(
+    resolveApiBaseUrl({ doc: null, loc: { hostname: 'silma-app.pages.dev', origin: 'https://silma-app.pages.dev' } }),
+    'https://silma-api.recetario-ayacuchano.workers.dev',
+  );
+  assert.equal(
+    resolveApiBaseUrl({ doc: null, loc: { hostname: 'staging.silma-app.pages.dev', origin: 'https://staging.silma-app.pages.dev' } }),
+    'https://silma-api-staging.recetario-ayacuchano.workers.dev',
+  );
+  assert.equal(
+    resolveApiBaseUrl({ doc: null, loc: { hostname: '127.0.0.1', origin: 'http://127.0.0.1:8788' } }),
+    'http://127.0.0.1:8788',
+  );
   assert.throws(() => resolveApiBaseUrl({ explicit: 'REEMPLAZAR_ORIGEN_API' }), /inválida/);
   assert.throws(() => resolveApiBaseUrl({ explicit: 'javascript:alert(1)' }), /inválida/);
 });

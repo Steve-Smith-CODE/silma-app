@@ -1,7 +1,9 @@
-// Shell compartido de SILMA (Top App Bar, Navigation Rail, Bottom Nav, Footer, Banners y Snackbar).
+// Shell compartido de SILMA (Top App Bar con autocompletado tipo Google Maps, Navigation Rail, Bottom Nav, Footer, Banners y Snackbar).
 // Construido exclusivamente con createEl/textContent (cero innerHTML).
 
+import { PROVINCES_DIRECTORY } from '../config.js';
 import { createEl, replaceChildrenSafe } from '../utils/dom.js';
+import { normalizeText } from '../utils/filter.js';
 import { formatLimaDateTime, getFreshnessBanner } from '../utils/format.js';
 
 export const NAV_ITEMS = Object.freeze([
@@ -28,9 +30,6 @@ export function mountShell({ pageId, themeManager, onRefresh }) {
   const bottomNav = document.getElementById('bottom-nav');
   const footer = document.getElementById('app-footer');
 
-  let stampText = null;
-  let themeBtn = null;
-
   if (topbar) {
     const brand = createEl('a', { className: 'brand', href: 'index.html', 'aria-label': 'SILMA Inicio' }, [
       createEl('span', { className: 'brand-mark' }, [icon('water_drop', true)]),
@@ -43,12 +42,68 @@ export function mountShell({ pageId, themeManager, onRefresh }) {
     const searchInput = createEl('input', {
       type: 'search',
       id: 'global-search-input',
-      placeholder: 'Buscar provincia de Ayacucho...',
+      placeholder: 'Buscar provincia o capital de Ayacucho…',
       autocomplete: 'off',
-      'aria-label': 'Buscar provincia de Ayacucho',
+      'aria-label': 'Buscar provincia o capital de Ayacucho',
+      'aria-autocomplete': 'list',
+      'aria-controls': 'global-search-suggestions',
     });
+
+    const suggestionsList = createEl('ul', {
+      id: 'global-search-suggestions',
+      className: 'search-suggestions',
+      role: 'listbox',
+      hidden: true,
+    });
+
+    const renderSuggestions = (raw) => {
+      const q = normalizeText(raw);
+      if (!q) {
+        suggestionsList.hidden = true;
+        replaceChildrenSafe(suggestionsList, []);
+        return;
+      }
+      const matches = PROVINCES_DIRECTORY.filter(
+        (p) =>
+          normalizeText(p.name).includes(q) ||
+          normalizeText(p.capital).includes(q) ||
+          p.ubigeo.includes(q),
+      ).slice(0, 6);
+
+      if (matches.length === 0) {
+        suggestionsList.hidden = true;
+        replaceChildrenSafe(suggestionsList, []);
+        return;
+      }
+
+      const nodes = matches.map((p) =>
+        createEl('li', { className: 'search-suggestion-item', role: 'option' }, [
+          createEl('a', { href: `provincias.html?id=${encodeURIComponent(p.id)}` }, [
+            createEl('span', {}, [
+              createEl('strong', {}, [p.name]),
+              ` · ${p.capital}`,
+            ]),
+            createEl('span', { className: 'meta-pill tabular-nums' }, [`UBIGEO ${p.ubigeo}`]),
+          ]),
+        ]),
+      );
+      replaceChildrenSafe(suggestionsList, nodes);
+      suggestionsList.hidden = false;
+    };
+
+    searchInput.addEventListener('input', () => renderSuggestions(searchInput.value));
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        suggestionsList.hidden = true;
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (!searchForm.contains(e.target)) suggestionsList.hidden = true;
+    });
+
     const searchForm = createEl('form', { className: 'topbar-search', role: 'search' }, [
       createEl('div', { className: 'search-field' }, [icon('search'), searchInput]),
+      suggestionsList,
     ]);
     searchForm.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -56,14 +111,14 @@ export function mountShell({ pageId, themeManager, onRefresh }) {
       if (q) window.location.href = `provincias.html?q=${encodeURIComponent(q)}`;
     });
 
-    stampText = createEl('span', { className: 'updated-stamp tabular-nums', id: 'topbar-updated' }, [
+    const stampText = createEl('span', { className: 'updated-stamp tabular-nums', id: 'topbar-updated' }, [
       icon('schedule'),
       createEl('span', { id: 'topbar-updated-label' }, ['Actualizando…']),
     ]);
 
     const currentTheme = themeManager.resolve();
     const themeIcon = icon(currentTheme === 'dark' ? 'light_mode' : 'dark_mode');
-    themeBtn = createEl(
+    const themeBtn = createEl(
       'button',
       {
         type: 'button',

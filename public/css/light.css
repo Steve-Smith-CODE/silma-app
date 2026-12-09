@@ -1,30 +1,30 @@
-/* SILMA — Tema claro Material Design 3 (WCAG 2.2 AA verificado >= 5.69:1) */
+/* SILMA — Tema claro Material Design 3 (superficies tonales estilo Google Weather/Maps, WCAG 2.2 AA >= 5.69:1) */
 :root,
 :root[data-theme="light"] {
   color-scheme: light;
   --primary: #1A73E8;
   --primary-hover: #1557B0;
   --on-primary: #FFFFFF;
-  --primary-container: #D8E2FF;
-  --on-primary-container: #001A41;
+  --primary-container: #D3E3FD;
+  --on-primary-container: #041E49;
   --link: #0B57D0;
 
   --secondary: #475E8C;
   --on-secondary: #FFFFFF;
-  --secondary-container: #EDF0FF;
-  --on-secondary-container: #15305B;
+  --secondary-container: #C2E7FF;
+  --on-secondary-container: #001D35;
 
-  --background: #F8FAFD;
+  --background: #F0F4F9;
   --on-background: #1F1F1F;
-  --surface: #F8FAFD;
+  --surface: #F0F4F9;
   --surface-lowest: #FFFFFF;
-  --surface-low: #F2F5FA;
-  --surface-default: #EDF1F8;
-  --surface-high: #E6EBF3;
+  --surface-low: #F8FAFD;
+  --surface-default: #E9EEF6;
+  --surface-high: #DDE3EA;
   --on-surface: #1F1F1F;
-  --on-surface-variant: #5F6368;
-  --outline: #747780;
-  --outline-variant: #DADCE0;
+  --on-surface-variant: #444746;
+  --outline: #747775;
+  --outline-variant: #DDE3EA;
 
   --status-normal-text: #137333;
   --status-normal-container: #E6F4EA;
@@ -32,10 +32,12 @@
   --status-vigilancia-container: #FEF7E0;
   --status-umbral-alto-text: #B3261E;
   --status-umbral-alto-container: #FCE8E6;
-  --status-sin-datos-text: #5F6368;
-  --status-sin-datos-container: #F1F3F4;
+  --status-sin-datos-text: #444746;
+  --status-sin-datos-container: #ECEFF1;
 
   --info-container: #E8F0FE;
   --on-info-container: #174EA6;
   --focus-ring: #0B57D0;
+  --hero-accent-bg: #E8F0FE;
+  --hero-accent-border: #C2D7F8;
 }

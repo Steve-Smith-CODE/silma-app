@@ -1,45 +1,47 @@
-/* SILMA — Tema oscuro Material Design 3 (superficies neutras profundas, WCAG 2.2 AA >= 5.68:1) */
+/* SILMA — Tema oscuro Material Design 3 (superficies neutras profundas estilo Google Dark, WCAG 2.2 AA >= 5.68:1) */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --primary: #ADC7FF;
+  --primary: #A8C7FA;
   --primary-hover: #8AB4F8;
-  --on-primary: #002E68;
-  --primary-container: #004493;
-  --on-primary-container: #D8E2FF;
+  --on-primary: #062E6F;
+  --primary-container: #0842A0;
+  --on-primary-container: #D3E3FD;
   --link: #8AB4F8;
 
-  --secondary: #AFC7FB;
-  --on-secondary: #15305B;
-  --secondary-container: #2E4673;
-  --on-secondary-container: #D8E2FF;
+  --secondary: #7FCFFF;
+  --on-secondary: #003355;
+  --secondary-container: #004A77;
+  --on-secondary-container: #C2E7FF;
 
-  --background: #10131A;
-  --on-background: #E3E3E8;
-  --surface: #10131A;
-  --surface-lowest: #191C23;
-  --surface-low: #1D2027;
-  --surface-default: #232730;
-  --surface-high: #2B303B;
-  --on-surface: #E3E3E8;
-  --on-surface-variant: #C1C6D6;
-  --outline: #8B909F;
-  --outline-variant: #414754;
+  --background: #131314;
+  --on-background: #E3E3E3;
+  --surface: #131314;
+  --surface-lowest: #1E1F20;
+  --surface-low: #232527;
+  --surface-default: #282A2C;
+  --surface-high: #333537;
+  --on-surface: #E3E3E3;
+  --on-surface-variant: #C4C7C5;
+  --outline: #8E918F;
+  --outline-variant: #3C4043;
 
   --status-normal-text: #81C995;
-  --status-normal-container: #003914;
+  --status-normal-container: #0D381B;
   --status-vigilancia-text: #FDD663;
-  --status-vigilancia-container: #402D00;
+  --status-vigilancia-container: #422F00;
   --status-umbral-alto-text: #F28B82;
-  --status-umbral-alto-container: #690002;
-  --status-sin-datos-text: #BDC1C6;
-  --status-sin-datos-container: #2B3136;
+  --status-umbral-alto-container: #5C1210;
+  --status-sin-datos-text: #C4C7C5;
+  --status-sin-datos-container: #2D3033;
 
-  --info-container: #172E54;
-  --on-info-container: #D8E2FF;
-  --focus-ring: #8AB4F8;
+  --info-container: #152D52;
+  --on-info-container: #D3E3FD;
+  --focus-ring: #A8C7FA;
+  --hero-accent-bg: #1B283C;
+  --hero-accent-border: #2B4263;
 
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.45);
-  --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.55);
-  --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.65);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.55);
+  --shadow-lg: 0 10px 28px rgba(0, 0, 0, 0.65);
 }
