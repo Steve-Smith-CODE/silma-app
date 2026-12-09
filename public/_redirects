@@ -1,0 +1,3 @@
+# Redirecciones de Cloudflare Pages para silma-app
+/inicio  /index.html  301
+/vigilancia  /alertas.html  301
