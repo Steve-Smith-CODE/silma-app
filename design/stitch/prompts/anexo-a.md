@@ -1,0 +1,9 @@
+# Anexo A --- Prompt independiente para Google Stitch
+
+Copia esta sección en https://stitch.google.com/ cuando corresponda la fase 09.2.
+
+Actúa como diseñador UI/UX senior especializado en Material Design 3, meteorología, dashboards geoespaciales y servicios públicos. Diseña SILMA, Sistema Libre de Monitoreo de Lluvias de Ayacucho, Perú. Identidad propia, inspirada en Google Weather y Google Maps, sin logotipos ni afiliación Google. Roboto, Material Symbols, superficies tonales, tarjetas redondeadas, elevaciones suaves, modo claro/oscuro, accesibilidad WCAG 2.2 AA. Paleta inicial azul #1A73E8, verde #34A853, amarillo #FBBC04, rojo #EA4335, gris #9AA0A6, fondo #F8FAFD y oscuro #202124; ajustar contraste.
+
+Diseña dashboard, mapa, catálogo provincial, detalle, vigilancia, reportes, transparencia, información y estados especiales. Barra superior con identidad, búsqueda, tema y actualización; navegación lateral desktop e inferior móvil; tarjetas total 11, normal, vigilancia, umbral alto y sin datos; mapa central con marcadores, leyenda, filtros y panel de detalle con precipitación en mm, periodo, fuente, fecha y umbrales. Provincias: Huamanga, Cangallo, Huanca Sancos, Huanta, La Mar, Lucanas, Parinacochas, Páucar del Sara Sara, Sucre, Víctor Fajardo y Vilcashuamán.
+
+Genera variantes 1440, 1280, 768 y 390 px, modo claro y oscuro, componentes Material reutilizables, estados de carga/error/caducidad, navegación accesible, referencias de diseño y tokens. No incluir comercio, publicidad, pagos, premium, históricos ficticios ni funcionalidades inexistentes. Identifica datos de prototipo como simulados y estados como referenciales, no avisos oficiales. El diseño se implementará en HTML5/CSS3/JavaScript modular/Leaflet con backend Rust en Cloudflare. Prioriza legibilidad y facilidad de implementación.

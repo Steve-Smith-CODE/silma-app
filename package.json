@@ -1,0 +1,12 @@
+{
+  "name": "silma-app",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Frontend de SILMA (HTML5/CSS3/ES Modules/Leaflet). UI definitiva pendiente de aprobación Stitch.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test tests/unit/*.test.mjs"
+  }
+}

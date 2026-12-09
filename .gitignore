@@ -1,0 +1,8 @@
+node_modules/
+test-results/
+playwright-report/
+.wrangler/
+.env
+.env.*
+design/stitch/exports/private/
+.DS_Store
