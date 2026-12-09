@@ -1,0 +1,107 @@
+/* SILMA — Breakpoints responsive (1440 / 1280 / 768 / 390 / 320 px) e impresión */
+
+@media (max-width: 1200px) {
+  .kpi-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .map-workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .map-workspace .map-canvas {
+    height: 460px;
+  }
+}
+
+@media (max-width: 900px) {
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .updated-stamp {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .top-app-bar {
+    padding: 0 var(--space-3);
+    gap: var(--space-2);
+  }
+
+  .topbar-search {
+    display: none;
+  }
+
+  .nav-rail {
+    display: none;
+  }
+
+  .bottom-nav {
+    display: flex;
+  }
+
+  .main-content {
+    padding: var(--space-4);
+    padding-bottom: calc(var(--bottom-nav-height) + var(--space-6));
+  }
+
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .kpi-card:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .map-canvas,
+  .map-workspace .map-canvas {
+    height: 360px;
+  }
+
+  .bar-row {
+    grid-template-columns: 110px minmax(0, 1fr) 70px;
+    gap: var(--space-2);
+    font-size: 0.8125rem;
+  }
+
+  .snackbar {
+    bottom: calc(var(--bottom-nav-height) + var(--space-3));
+  }
+}
+
+@media (max-width: 380px) {
+  .brand-subtitle {
+    display: none;
+  }
+
+  .t-display {
+    font-size: 1.75rem;
+    line-height: 2.25rem;
+  }
+}
+
+@media print {
+  .top-app-bar,
+  .nav-rail,
+  .bottom-nav,
+  .snackbar,
+  .no-print {
+    display: none !important;
+  }
+
+  .main-content {
+    padding: 0;
+    max-width: none;
+  }
+
+  .card {
+    box-shadow: none;
+    break-inside: avoid;
+  }
+}

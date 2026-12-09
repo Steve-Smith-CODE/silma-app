@@ -1,0 +1,357 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SILMA — Estados especiales | Sistema Libre de Monitoreo de Lluvias de Ayacucho</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'status-normal-fill': '#34A853',
+        'status-vigilancia-fill': '#FBBC04',
+        'status-umbral-alto-fill': '#EA4335',
+        'status-sin-datos-fill': '#9AA0A6',
+        'status-normal-text': '#137333',
+        'status-vigilancia-text': '#7A5900',
+        'status-umbral-alto-text': '#B3261E',
+        'status-sin-datos-text': '#5F6368',
+        'light-primary': '#1A73E8',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#D8E2FF',
+        'light-on-primary-container': '#001A41',
+        'light-link': '#0B57D0',
+        'light-secondary': '#475E8C',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EDF0FF',
+        'light-on-secondary-container': '#15305B',
+        'light-background': '#F8FAFD',
+        'light-on-background': '#1F1F1F',
+        'light-surface': '#F8FAFD',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2F5FA',
+        'light-surface-container': '#EDF1F8',
+        'light-surface-container-high': '#E6EBF3',
+        'light-on-surface': '#1F1F1F',
+        'light-on-surface-variant': '#5F6368',
+        'light-outline': '#747780',
+        'light-outline-variant': '#DADCE0',
+        'light-status-normal-container': '#E6F4EA',
+        'light-status-vigilancia-container': '#FEF7E0',
+        'light-status-umbral-alto-container': '#FCE8E6',
+        'light-status-sin-datos-container': '#F1F3F4',
+        'light-info-container': '#E8F0FE',
+        'light-on-info-container': '#174EA6',
+        'dark-primary': '#ADC7FF',
+        'dark-on-primary': '#002E68',
+        'dark-primary-container': '#004493',
+        'dark-on-primary-container': '#D8E2FF',
+        'dark-link': '#8AB4F8',
+        'dark-secondary': '#AFC7FB',
+        'dark-on-secondary': '#15305B',
+        'dark-secondary-container': '#2E4673',
+        'dark-on-secondary-container': '#D8E2FF',
+        'dark-background': '#10131A',
+        'dark-on-background': '#E3E3E8',
+        'dark-surface': '#10131A',
+        'dark-surface-container-lowest': '#0B0E15',
+        'dark-surface-container-low': '#191C23',
+        'dark-surface-container': '#1D2027',
+        'dark-surface-container-high': '#272A31',
+        'dark-on-surface': '#E3E3E8',
+        'dark-on-surface-variant': '#C1C6D6',
+        'dark-outline': '#8B909F',
+        'dark-outline-variant': '#414754',
+        'dark-status-normal-container': '#003914',
+        'dark-status-vigilancia-container': '#402D00',
+        'dark-status-umbral-alto-container': '#690002',
+        'dark-status-sin-datos-container': '#2B3136',
+        'dark-info-container': '#172E54',
+        'dark-on-info-container': '#D8E2FF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Roboto"', 'sans-serif'],
+        'headline': ['"Roboto"', 'sans-serif'],
+        'title': ['"Roboto"', 'sans-serif'],
+        'body': ['"Roboto"', 'sans-serif'],
+        'label': ['"Roboto"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '500' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '500' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0.15px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top App Bar -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-lg py-gutter-sm">
+      <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-10 h-10 rounded-md bg-light-primary-container text-light-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-rounded text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">water_drop</span>
+          </div>
+          <div class="flex flex-col">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="font-headline text-title-lg text-light-on-surface tracking-tight">SILMA</span>
+              <span class="inline-flex items-center rounded-sm bg-light-surface-container px-gutter-sm py-0.5 font-label text-label-md text-light-on-surface-variant">PROTOTIPO</span>
+            </div>
+            <span class="font-body text-body-sm text-light-on-surface-variant">Lluvias de Ayacucho</span>
+          </div>
+        </div>
+
+        <div class="flex-1 max-w-md min-w-[240px]">
+          <form data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" class="flex items-center gap-gutter-sm w-full rounded-full bg-light-surface-container-low border border-light-outline-variant px-gutter-md py-gutter-xs min-h-[40px]">
+            <button type="submit" aria-label="Buscar provincia" class="inline-flex items-center justify-center text-light-on-surface-variant">
+              <span class="material-symbols-rounded text-[20px]" aria-hidden="true">search</span>
+            </button>
+            <input type="search" aria-label="Buscar provincia" placeholder="Buscar provincia" class="w-full bg-transparent border-none p-0 text-body-md font-body text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0">
+          </form>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums">Actualizado: 08/12/2026 10:00 (hora de Lima)</span>
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-light-primary-container text-light-on-primary-container px-gutter-md py-gutter-sm min-h-[40px]">
+            <span class="material-symbols-rounded text-[18px]" aria-hidden="true">refresh</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Actualizar</span>
+          </button>
+          <button type="button" aria-label="Cambiar tema claro u oscuro" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant">
+            <span class="material-symbols-rounded text-[20px]" aria-hidden="true">dark_mode</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="flex-1 flex min-h-[1024px] max-w-[1440px] w-full mx-auto" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <!-- Left Navigation Rail -->
+      <aside aria-label="Navegación principal" class="w-[96px] shrink-0 min-h-[1024px] bg-light-surface-container-lowest border-r border-light-outline-variant py-gutter-md px-gutter-xs flex flex-col items-center gap-gutter-sm" data-stitch-vh="min-h-[1024px]===min-h-screen">
+        <nav class="w-full flex flex-col items-center gap-gutter-sm">
+          <a href="#inicio" aria-current="page" class="w-full flex flex-col items-center gap-gutter-xs py-gutter-xs rounded-md">
+            <span class="w-14 h-8 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center"><span class="material-symbols-rounded text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span></span>
+            <span class="font-label text-label-md text-light-on-surface text-center">Inicio</span>
+          </a>
+          <a href="#mapa" class="w-full flex flex-col items-center gap-gutter-xs py-gutter-xs rounded-md">
+            <span class="w-14 h-8 rounded-full text-light-on-surface-variant flex items-center justify-center"><span class="material-symbols-rounded text-[20px]" aria-hidden="true">map</span></span>
+            <span class="font-label text-label-md text-light-on-surface-variant text-center">Mapa</span>
+          </a>
+          <a href="#provincias" class="w-full flex flex-col items-center gap-gutter-xs py-gutter-xs rounded-md">
+            <span class="w-14 h-8 rounded-full text-light-on-surface-variant flex items-center justify-center"><span class="material-symbols-rounded text-[20px]" aria-hidden="true">location_city</span></span>
+            <span class="font-label text-label-md text-light-on-surface-variant text-center">Provincias</span>
+          </a>
+          <a href="#vigilancia" class="w-full flex flex-col items-center gap-gutter-xs py-gutter-xs rounded-md">
+            <span class="w-14 h-8 rounded-full text-light-on-surface-variant flex items-center justify-center"><span class="material-symbols-rounded text-[20px]" aria-hidden="true">visibility</span></span>
+            <span class="font-label text-label-md text-light-on-surface-variant text-center">Vigilancia</span>
+          </a>
+          <a href="#reportes" class="w-full flex flex-col items-center gap-gutter-xs py-gutter-xs rounded-md">
+            <span class="w-14 h-8 rounded-full text-light-on-surface-variant flex items-center justify-center"><span class="material-symbols-rounded text-[20px]" aria-hidden="true">description</span></span>
+            <span class="font-label text-label-md text-light-on-surface-variant text-center">Reportes</span>
+          </a>
+          <a href="#transparencia" class="w-full flex flex-col items-center gap-gutter-xs py-gutter-xs rounded-md">
+            <span class="w-14 h-8 rounded-full text-light-on-surface-variant flex items-center justify-center"><span class="material-symbols-rounded text-[20px]" aria-hidden="true">policy</span></span>
+            <span class="font-label text-label-md text-light-on-surface-variant text-center">Transparencia</span>
+          </a>
+          <a href="#acerca" class="w-full flex flex-col items-center gap-gutter-xs py-gutter-xs rounded-md">
+            <span class="w-14 h-8 rounded-full text-light-on-surface-variant flex items-center justify-center"><span class="material-symbols-rounded text-[20px]" aria-hidden="true">info</span></span>
+            <span class="font-label text-label-md text-light-on-surface-variant text-center">Acerca de</span>
+          </a>
+        </nav>
+      </aside>
+
+      <!-- Main Workspace: 8 Special State Panels -->
+      <main class="flex-1 flex flex-col justify-between p-gutter-lg gap-gutter-lg min-w-0">
+        <div class="flex flex-col gap-gutter-lg">
+
+          <div>
+            <h1 class="font-headline text-headline-md text-light-on-surface">Estados especiales de la interfaz (Inicio)</h1>
+            <p class="font-body text-body-sm text-light-on-surface-variant">Catálogo visual de estados operativos, degradados y de error para el monitoreo en SILMA.</p>
+          </div>
+
+          <section class="grid grid-cols-1 md:grid-cols-2 items-stretch gap-gutter-md">
+
+            <!-- 1. Cargando (Skeletons) -->
+            <article class="h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+              <header class="flex items-center justify-between">
+                <h2 class="font-title text-title-md text-light-on-surface">1. Cargando</h2>
+                <span class="font-label text-label-md text-light-on-surface-variant">Skeletons</span>
+              </header>
+              <div class="grid grid-cols-3 gap-gutter-sm">
+                <div class="rounded-md bg-light-surface-container-low p-gutter-sm flex flex-col gap-gutter-xs">
+                  <div class="h-3 w-16 rounded-sm bg-light-surface-container-high"></div>
+                  <div class="h-6 w-10 rounded-sm bg-light-surface-container-high"></div>
+                </div>
+                <div class="rounded-md bg-light-surface-container-low p-gutter-sm flex flex-col gap-gutter-xs">
+                  <div class="h-3 w-16 rounded-sm bg-light-surface-container-high"></div>
+                  <div class="h-6 w-10 rounded-sm bg-light-surface-container-high"></div>
+                </div>
+                <div class="rounded-md bg-light-surface-container-low p-gutter-sm flex flex-col gap-gutter-xs">
+                  <div class="h-3 w-16 rounded-sm bg-light-surface-container-high"></div>
+                  <div class="h-6 w-10 rounded-sm bg-light-surface-container-high"></div>
+                </div>
+              </div>
+              <div class="h-24 rounded-md bg-light-surface-container-low flex items-center justify-center">
+                <span class="font-body text-body-sm text-light-on-surface-variant">Cargando mapa y pronóstico provincial...</span>
+              </div>
+            </article>
+
+            <!-- 2. Error de conexión (Snackbar) -->
+            <article class="h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-sm p-gutter-lg flex flex-col justify-between gap-gutter-md">
+              <header class="flex items-center justify-between">
+                <h2 class="font-title text-title-md text-light-on-surface">2. Error de conexión</h2>
+                <span class="font-label text-label-md text-status-umbral-alto-text">Snackbar API</span>
+              </header>
+              <p class="font-body text-body-sm text-light-on-surface-variant">Cuando la consulta a <code>/api/v1/mapa</code> falla tras agotar reintentos.</p>
+              <div role="alert" class="rounded-md bg-light-on-surface text-light-surface-container-lowest px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-md shadow-sm">
+                <span class="font-body text-body-md">No se pudo conectar con la API</span>
+                <button type="button" class="font-label text-label-lg text-dark-primary hover:underline shrink-0">Reintentar</button>
+              </div>
+            </article>
+
+            <!-- 3. Datos retrasados (Banner ámbar) -->
+            <article class="h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-sm p-gutter-lg flex flex-col justify-between gap-gutter-md">
+              <header class="flex items-center justify-between">
+                <h2 class="font-title text-title-md text-light-on-surface">3. Datos retrasados (8 a 12 h)</h2>
+                <span class="font-label text-label-md text-status-vigilancia-text">Banner ámbar</span>
+              </header>
+              <div class="rounded-md bg-light-status-vigilancia-container text-status-vigilancia-text border border-light-outline-variant px-gutter-md py-gutter-sm flex items-center gap-gutter-sm">
+                <span class="material-symbols-rounded text-[20px] shrink-0" aria-hidden="true">schedule</span>
+                <p class="font-body text-body-sm">Datos retrasados: la última actualización supera las 8 horas. Se muestra el último lote válido.</p>
+              </div>
+            </article>
+
+            <!-- 4. Datos caducados (> 12 h) -->
+            <article class="h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-sm p-gutter-lg flex flex-col justify-between gap-gutter-md">
+              <header class="flex items-center justify-between">
+                <h2 class="font-title text-title-md text-light-on-surface">4. Datos caducados (&gt; 12 h)</h2>
+                <span class="font-label text-label-md text-status-sin-datos-text">Marcadores grises</span>
+              </header>
+              <div class="rounded-md bg-light-status-sin-datos-container text-status-sin-datos-text border border-light-outline-variant px-gutter-md py-gutter-sm flex items-center gap-gutter-sm">
+                <span class="material-symbols-rounded text-[20px] shrink-0" aria-hidden="true">history_toggle_off</span>
+                <p class="font-body text-body-sm">Pronóstico caducado (más de 12 h sin actualización).</p>
+              </div>
+              <div class="flex items-center gap-gutter-sm">
+                <span class="w-3.5 h-3.5 rounded-full bg-status-sin-datos-fill border-2 border-light-on-surface inline-block" aria-hidden="true"></span>
+                <span class="inline-flex items-center gap-gutter-xs rounded-full bg-light-status-sin-datos-container text-status-sin-datos-text px-gutter-sm py-0.5 font-label text-label-md">
+                  <span class="material-symbols-rounded text-[14px]" aria-hidden="true">help</span>
+                  <span>Caducado</span>
+                </span>
+              </div>
+            </article>
+
+            <!-- 5. Sin datos (guión, nunca 0) -->
+            <article class="h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+              <header class="flex items-center justify-between">
+                <h2 class="font-title text-title-md text-light-on-surface">5. Sin datos</h2>
+                <span class="font-label text-label-md text-status-sin-datos-text">Guión &#34;—&#34;, nunca 0</span>
+              </header>
+              <div class="grid grid-cols-3 gap-gutter-sm">
+                <div class="rounded-md bg-light-surface-container-low p-gutter-sm">
+                  <p class="font-label text-label-md text-light-on-surface-variant">Normal</p>
+                  <p class="font-headline text-headline-md text-light-on-surface">—</p>
+                </div>
+                <div class="rounded-md bg-light-surface-container-low p-gutter-sm">
+                  <p class="font-label text-label-md text-light-on-surface-variant">Vigilancia</p>
+                  <p class="font-headline text-headline-md text-light-on-surface">—</p>
+                </div>
+                <div class="rounded-md bg-light-surface-container-low p-gutter-sm">
+                  <p class="font-label text-label-md text-light-on-surface-variant">Umbral alto</p>
+                  <p class="font-headline text-headline-md text-light-on-surface">—</p>
+                </div>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface-variant">Aún no hay datos disponibles</p>
+            </article>
+
+            <!-- 6. Sin conexión -->
+            <article class="h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-sm p-gutter-lg flex flex-col items-center justify-center text-center gap-gutter-sm">
+              <span class="material-symbols-rounded text-[32px] text-light-on-surface-variant" aria-hidden="true">cloud_off</span>
+              <h2 class="font-title text-title-md text-light-on-surface">6. Sin conexión a internet</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant">Verifica tu conexión para consultar el pronóstico vigente de Ayacucho.</p>
+              <button type="button" class="rounded-full bg-light-primary text-light-on-primary px-gutter-md py-gutter-xs font-label text-label-md">Reintentar</button>
+            </article>
+
+            <!-- 7. Mantenimiento -->
+            <article class="h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-sm p-gutter-lg flex flex-col items-center justify-center text-center gap-gutter-sm">
+              <span class="material-symbols-rounded text-[32px] text-light-primary" aria-hidden="true">engineering</span>
+              <h2 class="font-title text-title-md text-light-on-surface">7. En mantenimiento</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant">Estamos actualizando el servicio de ingesta. La consulta pública volverá en unos minutos.</p>
+            </article>
+
+            <!-- 8. Página 404 -->
+            <article class="h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant shadow-sm p-gutter-lg flex flex-col items-center justify-center text-center gap-gutter-sm">
+              <span class="font-headline text-display-lg text-light-on-surface-variant tabular-nums">404</span>
+              <h2 class="font-title text-title-md text-light-on-surface">8. Página no encontrada</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant">La ruta solicitada no existe en SILMA.</p>
+              <a href="#inicio" class="font-label text-label-lg text-light-link hover:underline">Volver a Inicio</a>
+            </article>
+
+          </section>
+        </div>
+
+        <footer class="pt-gutter-md border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
+          <p class="font-body text-body-sm text-light-on-surface-variant">
+            Fuente: <a href="#fuente" class="text-light-link hover:underline">Open-Meteo (CC BY 4.0)</a> · Pronóstico diario · Umbrales de demostración v0.1 · Datos de prototipo
+          </p>
+          <p class="font-body text-body-sm text-light-on-surface-variant">SILMA Ayacucho — Uso informativo referencial</p>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

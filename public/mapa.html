@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Mapa interactivo de precipitación pronosticada para las 11 provincias de Ayacucho — SILMA.">
+  <title>SILMA — Mapa | Monitoreo de Lluvias de Ayacucho</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&display=block">
+  <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="css/material-theme.css">
+</head>
+<body data-page="mapa">
+  <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
+
+  <div class="app-shell">
+    <header class="top-app-bar" id="top-app-bar"></header>
+
+    <div class="app-body">
+      <nav class="nav-rail" id="nav-rail" aria-label="Navegación principal"></nav>
+
+      <main class="main-content" id="main-content" tabindex="-1">
+        <div class="page-header">
+          <div class="page-header-copy">
+            <h1 class="t-headline-lg">Mapa interactivo de lluvias</h1>
+            <p class="t-body-md text-muted">Filtra por estado referencial o selecciona una provincia para ver su ficha completa.</p>
+          </div>
+          <div class="filter-bar">
+            <button type="button" class="btn btn-outlined" id="toggle-map-table" aria-pressed="false">
+              <span class="material-symbols-rounded" aria-hidden="true">table_rows</span>
+              Ver como tabla
+            </button>
+          </div>
+        </div>
+
+        <div id="freshness-banner" hidden></div>
+
+        <section class="toolbar-row" aria-label="Filtros del mapa">
+          <div class="filter-bar" id="map-level-filters" role="group" aria-label="Filtrar por estado">
+            <button type="button" class="filter-chip" data-level="normal" aria-pressed="false">
+              <span class="dot dot-normal" aria-hidden="true"></span>Normal
+            </button>
+            <button type="button" class="filter-chip" data-level="vigilancia" aria-pressed="false">
+              <span class="dot dot-vigilancia" aria-hidden="true"></span>Vigilancia
+            </button>
+            <button type="button" class="filter-chip" data-level="umbral_alto" aria-pressed="false">
+              <span class="dot dot-umbral_alto" aria-hidden="true"></span>Umbral alto
+            </button>
+            <button type="button" class="filter-chip" data-level="sin_datos" aria-pressed="false">
+              <span class="dot dot-sin_datos" aria-hidden="true"></span>Sin datos
+            </button>
+          </div>
+          <div class="search-field">
+            <span class="material-symbols-rounded" aria-hidden="true">search</span>
+            <label class="sr-only" for="map-search-input">Buscar provincia en el mapa</label>
+            <input id="map-search-input" type="search" placeholder="Buscar provincia..." autocomplete="off">
+          </div>
+        </section>
+
+        <section class="map-workspace" id="map-workspace">
+          <article class="card map-card">
+            <div id="interactive-map" class="map-canvas" role="region" aria-label="Mapa de las 11 provincias de Ayacucho"></div>
+            <div id="map-tile-warning" class="banner banner-warning" hidden></div>
+            <div class="map-legend" aria-label="Leyenda del mapa">
+              <span class="legend-item"><span class="dot dot-normal" aria-hidden="true"></span>Normal (&lt; 7.5 mm)</span>
+              <span class="legend-item"><span class="dot dot-vigilancia" aria-hidden="true"></span>Vigilancia (≥ 7.5 mm)</span>
+              <span class="legend-item"><span class="dot dot-umbral_alto" aria-hidden="true"></span>Umbral alto (≥ 15 mm)</span>
+              <span class="legend-item"><span class="dot dot-sin_datos" aria-hidden="true"></span>Sin datos / caducado</span>
+            </div>
+          </article>
+
+          <aside class="card detail-drawer" id="map-detail-panel" aria-live="polite" aria-label="Detalle de provincia seleccionada">
+            <h2 class="t-title-lg">Detalle provincial</h2>
+            <p class="t-body-md text-muted">Selecciona un marcador en el mapa para inspeccionar el pronóstico diario, los umbrales aplicados y la celda de grilla.</p>
+          </aside>
+        </section>
+
+        <section id="map-table-section" hidden aria-label="Alternativa tabular del mapa">
+          <div class="table-wrap" id="map-table-wrap"></div>
+        </section>
+
+        <footer class="app-footer" id="app-footer"></footer>
+      </main>
+    </div>
+
+    <nav class="bottom-nav" id="bottom-nav" aria-label="Navegación móvil"></nav>
+  </div>
+
+  <div id="snackbar-region" role="status" aria-live="polite"></div>
+  <script src="assets/vendor/leaflet/leaflet.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

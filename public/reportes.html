@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Reporte diario y comparación entre provincias de Ayacucho — SILMA.">
+  <title>SILMA — Reportes diarios | Ayacucho</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&display=block">
+  <link rel="stylesheet" href="css/material-theme.css">
+</head>
+<body data-page="reportes">
+  <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
+
+  <div class="app-shell">
+    <header class="top-app-bar" id="top-app-bar"></header>
+
+    <div class="app-body">
+      <nav class="nav-rail" id="nav-rail" aria-label="Navegación principal"></nav>
+
+      <main class="main-content" id="main-content" tabindex="-1">
+        <div class="page-header">
+          <div class="page-header-copy">
+            <h1 class="t-headline-lg">Reporte diario del pronóstico</h1>
+            <p class="t-body-md text-muted">Resumen regional, distribución diaria por provincia y comparación entre 2 y 11 provincias. Sin series históricas simuladas.</p>
+          </div>
+          <div class="filter-bar no-print">
+            <button type="button" class="btn btn-outlined" id="btn-print-report">
+              <span class="material-symbols-rounded" aria-hidden="true">print</span>Imprimir
+            </button>
+            <button type="button" class="btn btn-primary" id="btn-download-csv">
+              <span class="material-symbols-rounded" aria-hidden="true">download</span>Descargar CSV
+            </button>
+          </div>
+        </div>
+
+        <div id="freshness-banner" hidden></div>
+
+        <section aria-label="Resumen regional">
+          <div class="kpi-grid" id="report-kpi-grid"></div>
+        </section>
+
+        <section class="card" aria-labelledby="chart-title">
+          <div class="card-header">
+            <div>
+              <h2 class="t-title-lg" id="chart-title">Precipitación pronosticada por provincia (mm / 24 h)</h2>
+              <p class="t-body-sm text-muted">Líneas de referencia en 7.5 mm (Vigilancia) y 15.0 mm (Umbral alto — demostración v0.1).</p>
+            </div>
+          </div>
+          <div id="report-bar-chart" class="bar-chart"></div>
+        </section>
+
+        <section class="card" aria-labelledby="compare-title">
+          <div class="card-header">
+            <div>
+              <h2 class="t-title-lg" id="compare-title">Comparar provincias (selecciona de 2 a 11)</h2>
+              <p class="t-body-sm text-muted" id="compare-status">Selecciona al menos 2 provincias para compararlas lado a lado.</p>
+            </div>
+          </div>
+          <div id="compare-picker" class="compare-picker no-print" role="group" aria-label="Seleccionar provincias a comparar"></div>
+          <div id="compare-table-wrap" class="table-wrap mt-4"></div>
+        </section>
+
+        <footer class="app-footer" id="app-footer"></footer>
+      </main>
+    </div>
+
+    <nav class="bottom-nav" id="bottom-nav" aria-label="Navegación móvil"></nav>
+  </div>
+
+  <div id="snackbar-region" role="status" aria-live="polite"></div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

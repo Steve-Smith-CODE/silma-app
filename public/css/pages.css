@@ -1,0 +1,264 @@
+/* SILMA — Estilos específicos por pantalla (S01–S09) */
+
+/* S01 Dashboard: mapa ~2/3 + ranking ~1/3 */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(360px, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.map-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.map-card-head {
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--outline-variant);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.ranking-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.ranking-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-lowest);
+  text-decoration: none;
+  color: var(--on-surface);
+  transition: background-color var(--motion-fast), border-color var(--motion-fast);
+}
+
+.ranking-row:hover {
+  background: var(--surface-low);
+  border-color: var(--outline);
+}
+
+.ranking-name {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.ranking-name strong,
+.ranking-name span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ranking-metric {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+/* S02 Mapa interactivo con panel lateral de detalle */
+.map-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.map-workspace .map-canvas {
+  height: 580px;
+}
+
+.detail-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.kv-list {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.kv-list dt {
+  color: var(--on-surface-variant);
+}
+
+.kv-list dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 500;
+}
+
+/* S03 Catálogo de 11 provincias */
+.toolbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.provinces-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-4);
+}
+
+.province-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.province-card-value {
+  font-size: 1.75rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* S04 Detalle de provincia */
+.breadcrumbs {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.875rem;
+  color: var(--on-surface-variant);
+}
+
+.detail-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.mini-map {
+  height: 240px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--outline-variant);
+}
+
+/* S05 Vigilancia */
+.alert-section-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.alert-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--space-4);
+}
+
+/* S06 Reportes */
+.bar-chart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr) 92px;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: 0.875rem;
+}
+
+.bar-track {
+  position: relative;
+  height: 22px;
+  border-radius: var(--radius-full);
+  background: var(--surface-low);
+  overflow: hidden;
+  border: 1px solid var(--outline-variant);
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  transition: width var(--motion-enter);
+}
+
+.bar-fill[data-level="normal"] { background: var(--silma-status-normal-fill); }
+.bar-fill[data-level="vigilancia"] { background: var(--silma-status-vigilancia-fill); }
+.bar-fill[data-level="umbral_alto"] { background: var(--silma-status-umbral-alto-fill); }
+.bar-fill[data-level="sin_datos"] { background: var(--silma-status-sin-datos-fill); }
+
+.bar-ref-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--outline);
+  opacity: 0.7;
+}
+
+.compare-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* S07 / S08 Lectura larga */
+.reading-container {
+  max-width: 880px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.arch-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: var(--surface-low);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--outline-variant);
+}
+
+.arch-node {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-default);
+  background: var(--surface-lowest);
+  border: 1px solid var(--outline-variant);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-4);
+}

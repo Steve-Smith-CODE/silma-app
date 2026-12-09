@@ -1,0 +1,556 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SILMA — Mapa | Sistema Libre de Monitoreo de Lluvias de Ayacucho</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'status-normal-fill': '#34A853',
+        'status-vigilancia-fill': '#FBBC04',
+        'status-umbral-alto-fill': '#EA4335',
+        'status-sin-datos-fill': '#9AA0A6',
+        'status-normal-text': '#137333',
+        'status-vigilancia-text': '#7A5900',
+        'status-umbral-alto-text': '#B3261E',
+        'status-sin-datos-text': '#5F6368',
+        'light-primary': '#1A73E8',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#D8E2FF',
+        'light-on-primary-container': '#001A41',
+        'light-link': '#0B57D0',
+        'light-secondary': '#475E8C',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EDF0FF',
+        'light-on-secondary-container': '#15305B',
+        'light-background': '#F8FAFD',
+        'light-on-background': '#1F1F1F',
+        'light-surface': '#F8FAFD',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2F5FA',
+        'light-surface-container': '#EDF1F8',
+        'light-surface-container-high': '#E6EBF3',
+        'light-on-surface': '#1F1F1F',
+        'light-on-surface-variant': '#5F6368',
+        'light-outline': '#747780',
+        'light-outline-variant': '#DADCE0',
+        'light-status-normal-container': '#E6F4EA',
+        'light-status-vigilancia-container': '#FEF7E0',
+        'light-status-umbral-alto-container': '#FCE8E6',
+        'light-status-sin-datos-container': '#F1F3F4',
+        'light-info-container': '#E8F0FE',
+        'light-on-info-container': '#174EA6',
+        'dark-primary': '#ADC7FF',
+        'dark-on-primary': '#002E68',
+        'dark-primary-container': '#004493',
+        'dark-on-primary-container': '#D8E2FF',
+        'dark-link': '#8AB4F8',
+        'dark-secondary': '#AFC7FB',
+        'dark-on-secondary': '#15305B',
+        'dark-secondary-container': '#2E4673',
+        'dark-on-secondary-container': '#D8E2FF',
+        'dark-background': '#10131A',
+        'dark-on-background': '#E3E3E8',
+        'dark-surface': '#10131A',
+        'dark-surface-container-lowest': '#0B0E15',
+        'dark-surface-container-low': '#191C23',
+        'dark-surface-container': '#1D2027',
+        'dark-surface-container-high': '#272A31',
+        'dark-on-surface': '#E3E3E8',
+        'dark-on-surface-variant': '#C1C6D6',
+        'dark-outline': '#8B909F',
+        'dark-outline-variant': '#414754',
+        'dark-status-normal-container': '#003914',
+        'dark-status-vigilancia-container': '#402D00',
+        'dark-status-umbral-alto-container': '#690002',
+        'dark-status-sin-datos-container': '#2B3136',
+        'dark-info-container': '#172E54',
+        'dark-on-info-container': '#D8E2FF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Roboto"', 'sans-serif'],
+        'headline': ['"Roboto"', 'sans-serif'],
+        'title': ['"Roboto"', 'sans-serif'],
+        'body': ['"Roboto"', 'sans-serif'],
+        'label': ['"Roboto"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '500' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '500' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0.15px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top App Bar (identical shell to S01) -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-b border-light-outline-variant dark:border-dark-outline-variant px-gutter-lg py-gutter-sm">
+      <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-10 h-10 rounded-md bg-light-primary-container dark:bg-dark-primary-container text-light-primary dark:text-dark-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-rounded text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">water_drop</span>
+          </div>
+          <div class="flex flex-col">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface tracking-tight">SILMA</span>
+              <span class="inline-flex items-center rounded-sm bg-light-surface-container dark:bg-dark-surface-container px-gutter-sm py-0.5 font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">PROTOTIPO</span>
+            </div>
+            <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Lluvias de Ayacucho</span>
+          </div>
+        </div>
+
+        <div class="flex-1 max-w-md min-w-[240px]">
+          <form data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" class="flex items-center gap-gutter-sm w-full rounded-full bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-xs min-h-[40px]">
+            <button type="submit" aria-label="Buscar provincia" class="inline-flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <span class="material-symbols-rounded text-[20px]" aria-hidden="true">search</span>
+            </button>
+            <input id="top-search-input" type="search" aria-label="Buscar provincia" placeholder="Buscar provincia" class="w-full bg-transparent border-none p-0 text-body-md font-body text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0">
+          </form>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Actualizado: 08/12/2026 10:00 (hora de Lima)</span>
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container px-gutter-md py-gutter-sm min-h-[40px] hover:opacity-90">
+            <span class="material-symbols-rounded text-[18px]" aria-hidden="true">refresh</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Actualizar</span>
+          </button>
+          <button id="theme-toggle-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Cambiar tema claro u oscuro" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container">
+            <span id="theme-icon" class="material-symbols-rounded text-[20px]" aria-hidden="true">dark_mode</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="flex-1 flex min-h-[1024px] max-w-[1440px] w-full mx-auto" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <!-- Left Navigation Rail -->
+      <aside aria-label="Navegación principal" class="w-[96px] shrink-0 min-h-[1024px] bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-r border-light-outline-variant dark:border-dark-outline-variant py-gutter-md px-gutter-xs flex flex-col items-center gap-gutter-sm" data-stitch-vh="min-h-[1024px]===min-h-screen">
+        <nav class="w-full flex flex-col items-center gap-gutter-sm">
+          <a href="#inicio" class="w-full flex flex-col items-center gap-gutter-xs py-gutter-xs group rounded-md">
+            <span class="w-14 h-8 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant group-hover:bg-light-surface-container flex items-center justify-center">
+              <span class="material-symbols-rounded text-[20px]" aria-hidden="true">home</span>
+            </span>
+            <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-center">Inicio</span>
+          </a>
+          <a href="#mapa" aria-current="page" class="w-full flex flex-col items-center gap-gutter-xs py-gutter-xs group rounded-md">
+            <span class="w-14 h-8 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container flex items-center justify-center">
+              <span class="material-symbols-rounded text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">map</span>
+            </span>
+            <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface text-center">Mapa</span>
+          </a>
+          <a href="#provincias" class="w-full flex flex-col items-center gap-gutter-xs py-gutter-xs group rounded-md">
+            <span class="w-14 h-8 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant group-hover:bg-light-surface-container flex items-center justify-center">
+              <span class="material-symbols-rounded text-[20px]" aria-hidden="true">location_city</span>
+            </span>
+            <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-center">Provincias</span>
+          </a>
+          <a href="#vigilancia" class="w-full flex flex-col items-center gap-gutter-xs py-gutter-xs group rounded-md">
+            <span class="w-14 h-8 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant group-hover:bg-light-surface-container flex items-center justify-center">
+              <span class="material-symbols-rounded text-[20px]" aria-hidden="true">visibility</span>
+            </span>
+            <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-center">Vigilancia</span>
+          </a>
+          <a href="#reportes" class="w-full flex flex-col items-center gap-gutter-xs py-gutter-xs group rounded-md">
+            <span class="w-14 h-8 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant group-hover:bg-light-surface-container flex items-center justify-center">
+              <span class="material-symbols-rounded text-[20px]" aria-hidden="true">description</span>
+            </span>
+            <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-center">Reportes</span>
+          </a>
+          <a href="#transparencia" class="w-full flex flex-col items-center gap-gutter-xs py-gutter-xs group rounded-md">
+            <span class="w-14 h-8 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant group-hover:bg-light-surface-container flex items-center justify-center">
+              <span class="material-symbols-rounded text-[20px]" aria-hidden="true">policy</span>
+            </span>
+            <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-center">Transparencia</span>
+          </a>
+          <a href="#acerca" class="w-full flex flex-col items-center gap-gutter-xs py-gutter-xs group rounded-md">
+            <span class="w-14 h-8 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant group-hover:bg-light-surface-container flex items-center justify-center">
+              <span class="material-symbols-rounded text-[20px]" aria-hidden="true">info</span>
+            </span>
+            <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-center">Acerca de</span>
+          </a>
+        </nav>
+      </aside>
+
+      <!-- Main Workspace -->
+      <main class="flex-1 flex flex-col justify-between p-gutter-lg gap-gutter-md min-w-0">
+        <div class="flex flex-col gap-gutter-md flex-1">
+
+          <!-- Discreet Info Banner -->
+          <div role="region" aria-label="Aviso de información referencial" data-component-id="banner-info" data-component-type="banner" data-component-variant="info" class="flex items-center gap-gutter-md rounded-md bg-light-info-container dark:bg-dark-info-container text-light-on-info-container dark:text-dark-on-info-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-sm">
+            <span class="material-symbols-rounded text-[20px] shrink-0" aria-hidden="true">info</span>
+            <p data-design-text-token="body-md" class="font-body text-body-md">
+              Información referencial basada en pronóstico. No es alerta oficial ni sustituye a SENAMHI, INDECI o CENEPRED.
+            </p>
+          </div>
+
+          <!-- Nearly Full-Screen Map + Right Detail Panel -->
+          <section class="grid grid-cols-12 gap-gutter-md items-stretch flex-1">
+
+            <!-- Map Canvas Area (8 cols) -->
+            <div class="col-span-12 lg:col-span-8 rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant shadow-sm flex flex-col overflow-hidden min-h-[680px]">
+
+              <!-- Map Top Toolbar: Search + Status Filter Chips + Layer Control -->
+              <div class="p-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-low">
+                <div class="flex flex-wrap items-center gap-gutter-sm">
+                  <div class="flex items-center gap-gutter-xs rounded-full bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-xs">
+                    <span class="material-symbols-rounded text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">search</span>
+                    <input id="map-search-input" type="search" placeholder="Buscar provincia en el mapa" aria-label="Buscar provincia en el mapa" class="bg-transparent border-none p-0 text-body-sm font-body text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant focus:ring-0 w-44">
+                  </div>
+
+                  <!-- Status Filter Chips -->
+                  <div class="flex flex-wrap items-center gap-gutter-xs" role="group" aria-label="Filtrar por estado">
+                    <button type="button" data-filter="Normal" aria-pressed="true" class="filter-chip inline-flex items-center gap-gutter-xs rounded-full bg-light-status-normal-container text-status-normal-text border border-light-outline-variant px-gutter-sm py-gutter-xs font-label text-label-md">
+                      <span class="material-symbols-rounded text-[16px]" aria-hidden="true">check_circle</span>
+                      <span>Normal</span>
+                    </button>
+                    <button type="button" data-filter="Vigilancia" aria-pressed="true" class="filter-chip inline-flex items-center gap-gutter-xs rounded-full bg-light-status-vigilancia-container text-status-vigilancia-text border border-light-outline-variant px-gutter-sm py-gutter-xs font-label text-label-md">
+                      <span class="material-symbols-rounded text-[16px]" aria-hidden="true">visibility</span>
+                      <span>Vigilancia</span>
+                    </button>
+                    <button type="button" data-filter="Umbral alto" aria-pressed="true" class="filter-chip inline-flex items-center gap-gutter-xs rounded-full bg-light-status-umbral-alto-container text-status-umbral-alto-text border border-light-outline-variant px-gutter-sm py-gutter-xs font-label text-label-md">
+                      <span class="material-symbols-rounded text-[16px]" aria-hidden="true">warning</span>
+                      <span>Umbral alto</span>
+                    </button>
+                    <button type="button" data-filter="Sin datos" aria-pressed="true" class="filter-chip inline-flex items-center gap-gutter-xs rounded-full bg-light-status-sin-datos-container text-status-sin-datos-text border border-light-outline-variant px-gutter-sm py-gutter-xs font-label text-label-md">
+                      <span class="material-symbols-rounded text-[16px]" aria-hidden="true">help</span>
+                      <span>Sin datos</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Layer Control -->
+                <div class="flex items-center gap-gutter-xs rounded-full bg-light-surface-container-low dark:bg-dark-surface-container p-gutter-xs border border-light-outline-variant dark:border-dark-outline-variant" role="group" aria-label="Control de capas">
+                  <button type="button" data-layer="precipitacion" class="layer-btn rounded-full bg-light-primary text-light-on-primary px-gutter-md py-gutter-xs font-label text-label-md">
+                    Precipitación diaria
+                  </button>
+                  <button type="button" data-layer="base" class="layer-btn rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant px-gutter-md py-gutter-xs font-label text-label-md hover:bg-light-surface-container">
+                    Mapa base
+                  </button>
+                </div>
+              </div>
+
+              <!-- Map Viewport -->
+              <div class="relative flex-1 bg-light-surface-container-low dark:bg-dark-surface-container flex items-center justify-center overflow-hidden">
+                <svg viewBox="0 0 760 560" class="w-full h-full max-h-[580px]" role="img" aria-label="Mapa interactivo de precipitación diaria en Ayacucho">
+                  <g stroke="#DADCE0" stroke-width="0.75" stroke-dasharray="4 4" opacity="0.65">
+                    <line x1="0" y1="140" x2="760" y2="140"></line>
+                    <line x1="0" y1="280" x2="760" y2="280"></line>
+                    <line x1="0" y1="420" x2="760" y2="420"></line>
+                    <line x1="190" y1="0" x2="190" y2="560"></line>
+                    <line x1="380" y1="0" x2="380" y2="560"></line>
+                    <line x1="570" y1="0" x2="570" y2="560"></line>
+                  </g>
+
+                  <g fill="#5F6368" font-family="Roboto, sans-serif" font-size="11" font-weight="500" opacity="0.75">
+                    <text x="300" y="42">JUNÍN</text>
+                    <text x="500" y="110">CUSCO</text>
+                    <text x="145" y="160">HUANCAVELICA</text>
+                    <text x="510" y="290">APURÍMAC</text>
+                    <text x="120" y="430">ICA</text>
+                    <text x="505" y="495">AREQUIPA</text>
+                  </g>
+
+                  <!-- Ayacucho Region Silhouette -->
+                  <path d="M285,58 L350,65 L398,98 L446,138 L460,192 L434,242 L464,284 L460,332 L434,372 L474,412 L490,462 L454,498 L396,486 L338,494 L288,468 L238,434 L214,384 L240,332 L256,286 L234,236 L258,182 L248,125 Z" stroke="#747780" stroke-width="2" class="fill-light-surface-container-lowest dark:fill-dark-surface-container-high"></path>
+
+                  <g stroke="#DADCE0" stroke-width="1.2" fill="none">
+                    <path d="M258,182 L338,172 L418,150"></path>
+                    <path d="M338,172 L350,228 L434,242"></path>
+                    <path d="M234,236 L320,244 L350,228"></path>
+                    <path d="M320,244 L342,300 L460,332"></path>
+                    <path d="M256,286 L342,300 L328,358"></path>
+                    <path d="M240,332 L328,358 L434,372"></path>
+                    <path d="M214,384 L334,408 L396,486"></path>
+                    <path d="M334,408 L434,430 L474,412"></path>
+                  </g>
+
+                  <g id="map-markers">
+                    <g class="map-marker cursor-pointer" data-province="Huanta" data-status="Umbral alto" transform="translate(314, 112)">
+                      <circle r="11" fill="#EA4335" stroke="#1F1F1F" stroke-width="2"></circle>
+                      <text x="16" y="4" font-family="Roboto, sans-serif" font-size="12" font-weight="500" class="fill-light-on-surface dark:fill-dark-on-background">Huanta</text>
+                    </g>
+                    <g class="map-marker cursor-pointer" data-province="La Mar" data-status="Umbral alto" transform="translate(402, 142)">
+                      <circle r="12" fill="#EA4335" stroke="#1F1F1F" stroke-width="2"></circle>
+                      <text x="16" y="4" font-family="Roboto, sans-serif" font-size="12" font-weight="500" class="fill-light-on-surface dark:fill-dark-on-background">La Mar</text>
+                    </g>
+                    <g class="map-marker cursor-pointer" data-province="Huamanga" data-status="Vigilancia" transform="translate(308, 186)">
+                      <circle r="13" fill="#FBBC04" stroke="#1A73E8" stroke-width="3"></circle>
+                      <text x="-76" y="4" font-family="Roboto, sans-serif" font-size="12" font-weight="700" class="fill-light-on-surface dark:fill-dark-on-background">Huamanga</text>
+                    </g>
+                    <g class="map-marker cursor-pointer" data-province="Cangallo" data-status="Vigilancia" transform="translate(302, 234)">
+                      <circle r="10" fill="#FBBC04" stroke="#1F1F1F" stroke-width="2"></circle>
+                      <text x="-66" y="4" font-family="Roboto, sans-serif" font-size="12" font-weight="500" class="fill-light-on-surface dark:fill-dark-on-background">Cangallo</text>
+                    </g>
+                    <g class="map-marker cursor-pointer" data-province="Vilcashuamán" data-status="Vigilancia" transform="translate(382, 236)">
+                      <circle r="10" fill="#FBBC04" stroke="#1F1F1F" stroke-width="2"></circle>
+                      <text x="15" y="4" font-family="Roboto, sans-serif" font-size="12" font-weight="500" class="fill-light-on-surface dark:fill-dark-on-background">Vilcashuamán</text>
+                    </g>
+                    <g class="map-marker cursor-pointer" data-province="Víctor Fajardo" data-status="Normal" transform="translate(312, 284)">
+                      <circle r="9" fill="#34A853" stroke="#1F1F1F" stroke-width="2"></circle>
+                      <text x="-94" y="4" font-family="Roboto, sans-serif" font-size="12" font-weight="500" class="fill-light-on-surface dark:fill-dark-on-background">Víctor Fajardo</text>
+                    </g>
+                    <g class="map-marker cursor-pointer" data-province="Sucre" data-status="Normal" transform="translate(398, 308)">
+                      <circle r="9" fill="#34A853" stroke="#1F1F1F" stroke-width="2"></circle>
+                      <text x="14" y="4" font-family="Roboto, sans-serif" font-size="12" font-weight="500" class="fill-light-on-surface dark:fill-dark-on-background">Sucre</text>
+                    </g>
+                    <g class="map-marker cursor-pointer" data-province="Huanca Sancos" data-status="Normal" transform="translate(272, 342)">
+                      <circle r="9" fill="#34A853" stroke="#1F1F1F" stroke-width="2"></circle>
+                      <text x="-102" y="4" font-family="Roboto, sans-serif" font-size="12" font-weight="500" class="fill-light-on-surface dark:fill-dark-on-background">Huanca Sancos</text>
+                    </g>
+                    <g class="map-marker cursor-pointer" data-province="Lucanas" data-status="Normal" transform="translate(292, 414)">
+                      <circle r="9" fill="#34A853" stroke="#1F1F1F" stroke-width="2"></circle>
+                      <text x="14" y="4" font-family="Roboto, sans-serif" font-size="12" font-weight="500" class="fill-light-on-surface dark:fill-dark-on-background">Lucanas</text>
+                    </g>
+                    <g class="map-marker cursor-pointer" data-province="Parinacochas" data-status="Normal" transform="translate(390, 442)">
+                      <circle r="9" fill="#34A853" stroke="#1F1F1F" stroke-width="2"></circle>
+                      <text x="-90" y="18" font-family="Roboto, sans-serif" font-size="12" font-weight="500" class="fill-light-on-surface dark:fill-dark-on-background">Parinacochas</text>
+                    </g>
+                    <g class="map-marker cursor-pointer" data-province="Páucar del Sara Sara" data-status="Normal" transform="translate(454, 466)">
+                      <circle r="9" fill="#34A853" stroke="#1F1F1F" stroke-width="2"></circle>
+                      <text x="-132" y="24" font-family="Roboto, sans-serif" font-size="12" font-weight="500" class="fill-light-on-surface dark:fill-dark-on-background">Páucar del Sara Sara</text>
+                    </g>
+                  </g>
+                </svg>
+
+                <!-- Floating Zoom Controls (Top Right) -->
+                <div class="absolute top-gutter-md right-gutter-md flex flex-col rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant shadow-sm divide-y divide-light-outline-variant">
+                  <button type="button" aria-label="Acercar mapa" class="w-9 h-9 flex items-center justify-center text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container">
+                    <span class="material-symbols-rounded text-[18px]" aria-hidden="true">add</span>
+                  </button>
+                  <button type="button" aria-label="Alejar mapa" class="w-9 h-9 flex items-center justify-center text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container">
+                    <span class="material-symbols-rounded text-[18px]" aria-hidden="true">remove</span>
+                  </button>
+                  <button type="button" aria-label="Centrar en Ayacucho" class="w-9 h-9 flex items-center justify-center text-light-primary dark:text-dark-primary hover:bg-light-surface-container">
+                    <span class="material-symbols-rounded text-[18px]" aria-hidden="true">my_location</span>
+                  </button>
+                </div>
+
+                <!-- Floating Legend (Bottom Left) -->
+                <div class="absolute bottom-gutter-md left-gutter-md rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant shadow-sm px-gutter-md py-gutter-sm flex flex-wrap items-center gap-gutter-md">
+                  <div class="flex items-center gap-gutter-xs">
+                    <span class="w-3 h-3 rounded-full bg-status-normal-fill border border-light-on-surface inline-block" aria-hidden="true"></span>
+                    <span class="font-label text-label-md text-status-normal-text dark:text-dark-on-surface">Normal</span>
+                  </div>
+                  <div class="flex items-center gap-gutter-xs">
+                    <span class="w-3 h-3 rounded-full bg-status-vigilancia-fill border border-light-on-surface inline-block" aria-hidden="true"></span>
+                    <span class="font-label text-label-md text-status-vigilancia-text dark:text-dark-on-surface">Vigilancia</span>
+                  </div>
+                  <div class="flex items-center gap-gutter-xs">
+                    <span class="w-3 h-3 rounded-full bg-status-umbral-alto-fill border border-light-on-surface inline-block" aria-hidden="true"></span>
+                    <span class="font-label text-label-md text-status-umbral-alto-text dark:text-dark-on-surface">Umbral alto</span>
+                  </div>
+                  <div class="flex items-center gap-gutter-xs">
+                    <span class="w-3 h-3 rounded-full bg-status-sin-datos-fill border border-light-on-surface inline-block" aria-hidden="true"></span>
+                    <span class="font-label text-label-md text-status-sin-datos-text dark:text-dark-on-surface-variant">Sin datos</span>
+                  </div>
+                </div>
+
+                <!-- Attribution (Bottom Right) -->
+                <div class="absolute bottom-gutter-sm right-gutter-sm rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant px-gutter-sm py-0.5">
+                  <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">© OpenStreetMap contributors</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Detail Panel (4 cols) -->
+            <aside aria-label="Detalle de provincia seleccionada" class="col-span-12 lg:col-span-4 rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant shadow-sm p-gutter-lg flex flex-col justify-between gap-gutter-lg">
+              <div class="flex flex-col gap-gutter-md">
+                <header class="flex items-start justify-between gap-gutter-sm pb-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant">
+                  <div>
+                    <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Provincia seleccionada</span>
+                    <h1 id="panel-province-name" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Huamanga</h1>
+                  </div>
+                  <span id="panel-status-chip" data-component-id="chip-status-vigilancia" data-component-type="chip" data-component-variant="with-icon" class="inline-flex items-center gap-gutter-xs rounded-full bg-light-status-vigilancia-container text-status-vigilancia-text px-gutter-sm py-gutter-xs shrink-0">
+                    <span class="material-symbols-rounded text-[16px]" aria-hidden="true">visibility</span>
+                    <span data-design-text-token="label-md" class="font-label text-label-md">Vigilancia</span>
+                  </span>
+                </header>
+
+                <!-- Main Metric -->
+                <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container p-gutter-md flex items-center justify-between gap-gutter-sm">
+                  <div>
+                    <p id="panel-mm" class="font-headline text-display-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">12.4 mm</p>
+                    <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Acumulado diario (24 h)</p>
+                  </div>
+                  <span class="material-symbols-rounded text-[28px] text-light-primary dark:text-dark-primary" aria-hidden="true">rainy</span>
+                </div>
+
+                <!-- Metadata List -->
+                <dl class="flex flex-col gap-gutter-sm text-body-md">
+                  <div class="flex items-center justify-between gap-gutter-sm py-gutter-xs border-b border-light-outline-variant dark:border-dark-outline-variant">
+                    <dt class="text-light-on-surface-variant dark:text-dark-on-surface-variant">Umbrales</dt>
+                    <dd class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface text-right tabular-nums">Vigilancia &gt;= 7.5 mm · Umbral alto &gt;= 15 mm</dd>
+                  </div>
+                  <div class="flex items-center justify-between gap-gutter-sm py-gutter-xs border-b border-light-outline-variant dark:border-dark-outline-variant">
+                    <dt class="text-light-on-surface-variant dark:text-dark-on-surface-variant">Fuente</dt>
+                    <dd class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Open-Meteo (CC BY 4.0)</dd>
+                  </div>
+                  <div class="flex items-center justify-between gap-gutter-sm py-gutter-xs border-b border-light-outline-variant dark:border-dark-outline-variant">
+                    <dt class="text-light-on-surface-variant dark:text-dark-on-surface-variant">Fecha de pronóstico</dt>
+                    <dd class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface tabular-nums">08/12/2026</dd>
+                  </div>
+                  <div class="flex items-center justify-between gap-gutter-sm py-gutter-xs border-b border-light-outline-variant dark:border-dark-outline-variant">
+                    <dt class="text-light-on-surface-variant dark:text-dark-on-surface-variant">Hora de generación</dt>
+                    <dd class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface tabular-nums">10:00 (hora de Lima)</dd>
+                  </div>
+                  <div class="flex items-center justify-between gap-gutter-sm py-gutter-xs">
+                    <dt class="text-light-on-surface-variant dark:text-dark-on-surface-variant">Vigencia</dt>
+                    <dd>
+                      <span class="inline-flex items-center gap-gutter-xs rounded-full bg-light-primary-container text-light-on-primary-container px-gutter-sm py-0.5 font-label text-label-md">Vigente</span>
+                    </dd>
+                  </div>
+                </dl>
+
+                <!-- Point Limitation Note -->
+                <div class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant p-gutter-md flex items-start gap-gutter-sm">
+                  <span class="material-symbols-rounded text-[18px] text-light-on-surface-variant shrink-0 mt-0.5" aria-hidden="true">info</span>
+                  <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+                    Un punto no representa toda la provincia. Valores referenciales de prototipo.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Actions -->
+              <div class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
+                <a href="#detalle-huamanga" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-light-primary text-light-on-primary px-gutter-lg py-gutter-sm min-h-[40px] shadow-sm hover:opacity-90">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Ver detalle</span>
+                </a>
+                <a href="#provincias-tabla" data-component-id="button-secondary-with-icon" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-link dark:text-dark-link border border-light-outline-variant px-gutter-lg py-gutter-sm min-h-[40px] hover:bg-light-surface-container">
+                  <span class="material-symbols-rounded text-[18px]" aria-hidden="true">table_rows</span>
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Ver como tabla</span>
+                </a>
+              </div>
+            </aside>
+
+          </section>
+        </div>
+
+        <!-- Footer -->
+        <footer class="pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
+          <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            Fuente: <a href="#fuente" class="text-light-link dark:text-dark-link hover:underline">Open-Meteo (CC BY 4.0)</a> · Pronóstico diario · Umbrales de demostración v0.1 · Datos de prototipo
+          </p>
+          <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">SILMA Ayacucho — Uso informativo referencial</p>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const data = {
+        "La Mar": { mm: "22.8 mm", status: "Umbral alto", icon: "warning", cls: "bg-light-status-umbral-alto-container text-status-umbral-alto-text" },
+        "Huanta": { mm: "17.6 mm", status: "Umbral alto", icon: "warning", cls: "bg-light-status-umbral-alto-container text-status-umbral-alto-text" },
+        "Huamanga": { mm: "12.4 mm", status: "Vigilancia", icon: "visibility", cls: "bg-light-status-vigilancia-container text-status-vigilancia-text" },
+        "Vilcashuamán": { mm: "10.2 mm", status: "Vigilancia", icon: "visibility", cls: "bg-light-status-vigilancia-container text-status-vigilancia-text" },
+        "Cangallo": { mm: "8.4 mm", status: "Vigilancia", icon: "visibility", cls: "bg-light-status-vigilancia-container text-status-vigilancia-text" },
+        "Víctor Fajardo": { mm: "6.2 mm", status: "Normal", icon: "check_circle", cls: "bg-light-status-normal-container text-status-normal-text" },
+        "Sucre": { mm: "5.4 mm", status: "Normal", icon: "check_circle", cls: "bg-light-status-normal-container text-status-normal-text" },
+        "Huanca Sancos": { mm: "4.8 mm", status: "Normal", icon: "check_circle", cls: "bg-light-status-normal-container text-status-normal-text" },
+        "Lucanas": { mm: "3.5 mm", status: "Normal", icon: "check_circle", cls: "bg-light-status-normal-container text-status-normal-text" },
+        "Parinacochas": { mm: "2.6 mm", status: "Normal", icon: "check_circle", cls: "bg-light-status-normal-container text-status-normal-text" },
+        "Páucar del Sara Sara": { mm: "1.8 mm", status: "Normal", icon: "check_circle", cls: "bg-light-status-normal-container text-status-normal-text" }
+      };
+
+      const themeBtn = document.getElementById("theme-toggle-btn");
+      const themeIcon = document.getElementById("theme-icon");
+      if (themeBtn && themeIcon) {
+        themeBtn.addEventListener("click", function () {
+          const isDark = document.documentElement.classList.toggle("dark");
+          themeIcon.textContent = isDark ? "light_mode" : "dark_mode";
+        });
+      }
+
+      document.querySelectorAll(".map-marker").forEach(function (m) {
+        m.addEventListener("click", function () {
+          const name = m.getAttribute("data-province");
+          const item = data[name];
+          if (!item) return;
+          document.getElementById("panel-province-name").textContent = name;
+          document.getElementById("panel-mm").textContent = item.mm;
+          const chip = document.getElementById("panel-status-chip");
+          chip.className = "inline-flex items-center gap-gutter-xs rounded-full px-gutter-sm py-gutter-xs shrink-0 " + item.cls;
+          chip.innerHTML = '<span class="material-symbols-rounded text-[16px]" aria-hidden="true">' + item.icon + '</span><span data-design-text-token="label-md" class="font-label text-label-md">' + item.status + '</span>';
+        });
+      });
+
+      const activeFilters = new Set(["Normal", "Vigilancia", "Umbral alto", "Sin datos"]);
+      document.querySelectorAll(".filter-chip").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const st = btn.getAttribute("data-filter");
+          if (activeFilters.has(st)) {
+            activeFilters.delete(st);
+            btn.setAttribute("aria-pressed", "false");
+            btn.classList.add("opacity-50");
+          } else {
+            activeFilters.add(st);
+            btn.setAttribute("aria-pressed", "true");
+            btn.classList.remove("opacity-50");
+          }
+          document.querySelectorAll(".map-marker").forEach(function (m) {
+            m.style.display = activeFilters.has(m.getAttribute("data-status")) ? "" : "none";
+          });
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

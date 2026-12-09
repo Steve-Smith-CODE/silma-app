@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Transparencia metodológica, fuentes, licencias, umbrales y limitaciones de SILMA.">
+  <title>SILMA — Transparencia | Monitoreo de Lluvias de Ayacucho</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&display=block">
+  <link rel="stylesheet" href="css/material-theme.css">
+</head>
+<body data-page="transparencia">
+  <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
+
+  <div class="app-shell">
+    <header class="top-app-bar" id="top-app-bar"></header>
+
+    <div class="app-body">
+      <nav class="nav-rail" id="nav-rail" aria-label="Navegación principal"></nav>
+
+      <main class="main-content" id="main-content" tabindex="-1">
+        <div class="reading-container">
+          <div class="page-header">
+            <div class="page-header-copy">
+              <h1 class="t-headline-lg">Transparencia y metodología</h1>
+              <p class="t-body-md text-muted">Fuentes, licencias, reglas de validación, vigencia, limitaciones y arquitectura técnica de SILMA.</p>
+            </div>
+          </div>
+
+          <section class="card">
+            <h2 class="t-title-lg">1. Fuentes de datos y licencias</h2>
+            <p class="t-body-md">SILMA consume pronósticos diarios de <code>precipitation_sum</code> (mm, zona horaria <code>America/Lima</code>) mediante una consulta agrupada de 11 puntos a <strong>Open-Meteo Forecast API</strong> bajo licencia <strong>CC BY 4.0</strong> (uso no comercial, atribución: <em>Weather data by Open-Meteo.com</em>).</p>
+            <p class="t-body-md text-muted"><strong>Comparación con Google Maps Platform Weather API (ADR 0002):</strong> Google Weather cubre Perú y ofrece 10 000 solicitudes gratuitas/mes, pero sus Términos de Servicio (sección 3.2.3) prohíben el almacenamiento en caché general, la redistribución y construir aplicaciones meteorológicas independientes, además de exigir cuenta GCP con facturación habilitada. Por ello SILMA usa Open-Meteo en el MVP.</p>
+          </section>
+
+          <section class="card">
+            <h2 class="t-title-lg">2. Metodología y validación del lote completo</h2>
+            <p class="t-body-md">Un proceso programado (Cron <code>0 */6 * * *</code> UTC) consulta las 11 provincias en una sola llamada HTTP, valida HTTP 200, tipo JSON, tamaño, exactamente 11 resultados, unidad <code>mm</code>, fecha local aplicable, valores finitos no negativos (≤ 500 mm/día) y distancia a la celda de grilla (≤ 15 km).</p>
+            <p class="t-body-md"><strong>Regla de seguridad operativa:</strong> si una sola provincia falla la validación, se rechaza el lote completo y se conserva el último snapshot válido en almacenamiento KV. Nunca se convierte un dato ausente en <code>0 mm</code>.</p>
+          </section>
+
+          <section class="card">
+            <h2 class="t-title-lg">3. Umbrales provisionales de demostración</h2>
+            <div class="table-wrap" id="transparency-thresholds">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Nivel</th>
+                    <th scope="col">Regla diaria (mm / 24 h)</th>
+                    <th scope="col">Estado de validación</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><span class="status-chip" data-level="normal"><span class="material-symbols-rounded" aria-hidden="true">check_circle</span>Normal</span></td><td class="tabular-nums">&lt; 7.5 mm</td><td>Demostración v0.1 (no SENAMHI)</td></tr>
+                  <tr><td><span class="status-chip" data-level="vigilancia"><span class="material-symbols-rounded" aria-hidden="true">warning</span>Vigilancia (referencial)</span></td><td class="tabular-nums">≥ 7.5 y &lt; 15.0 mm</td><td>Demostración v0.1 (no SENAMHI)</td></tr>
+                  <tr><td><span class="status-chip" data-level="umbral_alto"><span class="material-symbols-rounded" aria-hidden="true">error</span>Umbral alto (referencial)</span></td><td class="tabular-nums">≥ 15.0 mm</td><td>Demostración v0.1 (no SENAMHI)</td></tr>
+                  <tr><td><span class="status-chip" data-level="sin_datos"><span class="material-symbols-rounded" aria-hidden="true">help</span>Sin datos</span></td><td>Ausente o caducado</td><td>Regla de integridad</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2 class="t-title-lg">4. Reglas de vigencia y caducidad</h2>
+            <ul class="t-body-md">
+              <li><strong>Vigente:</strong> antigüedad ≤ 8 horas y fecha de pronóstico igual a la fecha local en <code>America/Lima</code>.</li>
+              <li><strong>Retrasado:</strong> entre 8 y 12 horas desde la generación del snapshot (se muestra aviso ámbar).</li>
+              <li><strong>Caducado:</strong> más de 12 horas o cambio de fecha local (todos los estados se presentan en gris como referencia).</li>
+              <li><strong>Sin datos:</strong> aún no existe snapshot válido; nunca se muestran ceros ficticios.</li>
+            </ul>
+          </section>
+
+          <section class="card">
+            <h2 class="t-title-lg">5. Limitaciones explícitas</h2>
+            <ul class="t-body-md">
+              <li>SILMA muestra <strong>pronóstico numérico</strong>, no observaciones de estaciones meteorológicas ni alertas oficiales.</li>
+              <li>No sustituye a <strong>SENAMHI</strong>, <strong>INDECI</strong> ni <strong>CENEPRED</strong>, ni infiere huaicos o deslizamientos automáticamente.</li>
+              <li>Un único punto representativo y su celda de grilla (~9–11 km) no capturan toda la variabilidad topográfica de una provincia andina.</li>
+            </ul>
+          </section>
+
+          <section class="card">
+            <h2 class="t-title-lg">6. Arquitectura de flujo de datos</h2>
+            <div class="arch-flow" aria-label="Flujo de datos de SILMA">
+              <span class="arch-node">Open-Meteo (11 puntos)</span>
+              <span aria-hidden="true">→</span>
+              <span class="arch-node">Worker Rust/WASM (Cron 6 h)</span>
+              <span aria-hidden="true">→</span>
+              <span class="arch-node">Cloudflare KV (Snapshot único)</span>
+              <span aria-hidden="true">→</span>
+              <span class="arch-node">API REST + MCP (solo lectura)</span>
+              <span aria-hidden="true">→</span>
+              <span class="arch-node">Web Pages + Leaflet</span>
+            </div>
+            <div id="transparency-live-meta" class="t-body-sm text-muted mt-3"></div>
+          </section>
+        </div>
+
+        <footer class="app-footer" id="app-footer"></footer>
+      </main>
+    </div>
+
+    <nav class="bottom-nav" id="bottom-nav" aria-label="Navegación móvil"></nav>
+  </div>
+
+  <div id="snackbar-region" role="status" aria-live="polite"></div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

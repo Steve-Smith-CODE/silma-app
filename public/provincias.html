@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Catálogo y detalle de las 11 provincias de Ayacucho — SILMA.">
+  <title>SILMA — Provincias | Monitoreo de Lluvias de Ayacucho</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400..500,0..1,0&display=block">
+  <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="css/material-theme.css">
+</head>
+<body data-page="provincias">
+  <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
+
+  <div class="app-shell">
+    <header class="top-app-bar" id="top-app-bar"></header>
+
+    <div class="app-body">
+      <nav class="nav-rail" id="nav-rail" aria-label="Navegación principal"></nav>
+
+      <main class="main-content" id="main-content" tabindex="-1">
+        <div id="freshness-banner" hidden></div>
+
+        <!-- Vista S03: Catálogo de 11 provincias -->
+        <div id="catalog-view">
+          <div class="page-header">
+            <div class="page-header-copy">
+              <h1 class="t-headline-lg">Catálogo de provincias (11)</h1>
+              <p class="t-body-md text-muted">Pronóstico diario referencial por provincia de Ayacucho.</p>
+            </div>
+            <div class="filter-bar">
+              <button type="button" class="btn btn-outlined" id="view-cards-btn" aria-pressed="true">
+                <span class="material-symbols-rounded" aria-hidden="true">grid_view</span>Tarjetas
+              </button>
+              <button type="button" class="btn btn-outlined" id="view-table-btn" aria-pressed="false">
+                <span class="material-symbols-rounded" aria-hidden="true">table_rows</span>Tabla
+              </button>
+            </div>
+          </div>
+
+          <section class="toolbar-row" aria-label="Controles del catálogo">
+            <div class="search-field">
+              <span class="material-symbols-rounded" aria-hidden="true">search</span>
+              <label class="sr-only" for="catalog-search">Filtrar provincia por nombre</label>
+              <input id="catalog-search" type="search" placeholder="Buscar provincia..." autocomplete="off">
+            </div>
+
+            <div class="filter-bar" id="catalog-filters" role="group" aria-label="Filtrar por estado">
+              <button type="button" class="filter-chip" data-level="normal" aria-pressed="false"><span class="dot dot-normal" aria-hidden="true"></span>Normal</button>
+              <button type="button" class="filter-chip" data-level="vigilancia" aria-pressed="false"><span class="dot dot-vigilancia" aria-hidden="true"></span>Vigilancia</button>
+              <button type="button" class="filter-chip" data-level="umbral_alto" aria-pressed="false"><span class="dot dot-umbral_alto" aria-hidden="true"></span>Umbral alto</button>
+              <button type="button" class="filter-chip" data-level="sin_datos" aria-pressed="false"><span class="dot dot-sin_datos" aria-hidden="true"></span>Sin datos</button>
+            </div>
+
+            <label class="sr-only" for="catalog-sort">Ordenar provincias</label>
+            <select id="catalog-sort" class="select-control" aria-label="Ordenar provincias">
+              <option value="name">Orden: Alfabético (A–Z)</option>
+              <option value="precipitation_desc">Orden: Mayor precipitación</option>
+              <option value="severity_desc">Orden: Nivel de vigilancia</option>
+            </select>
+          </section>
+
+          <section id="provinces-grid" class="provinces-grid" aria-live="polite"></section>
+          <section id="provinces-table-wrap" class="table-wrap" hidden></section>
+        </div>
+
+        <!-- Vista S04: Detalle individual (?id=<slug>) -->
+        <div id="detail-view" hidden>
+          <nav class="breadcrumbs" aria-label="Ruta de navegación">
+            <a href="provincias.html">Provincias</a>
+            <span aria-hidden="true">/</span>
+            <span id="detail-breadcrumb-name">Detalle</span>
+          </nav>
+
+          <div id="detail-content"></div>
+        </div>
+
+        <footer class="app-footer" id="app-footer"></footer>
+      </main>
+    </div>
+
+    <nav class="bottom-nav" id="bottom-nav" aria-label="Navegación móvil"></nav>
+  </div>
+
+  <div id="snackbar-region" role="status" aria-live="polite"></div>
+  <script src="assets/vendor/leaflet/leaflet.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

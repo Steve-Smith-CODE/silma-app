@@ -78,9 +78,11 @@ export const FRESHNESS_META = Object.freeze({
  * Resuelve la URL base de la API validando esquema http(s).
  * Acepta inyección vía meta tag `<meta name="silma-api-base" content="...">` o configuración explícita.
  */
-export function resolveApiBaseUrl({ explicit, doc = globalThis.document } = {}) {
+export function resolveApiBaseUrl({ explicit, doc = globalThis.document, loc = globalThis.location } = {}) {
   const metaContent = doc?.querySelector?.('meta[name="silma-api-base"]')?.getAttribute?.('content');
-  const candidate = (explicit || metaContent || DEFAULT_API_BASE_URL).trim();
+  const originFallback =
+    loc?.origin && /^https?:\/\//i.test(loc.origin) ? loc.origin : DEFAULT_API_BASE_URL;
+  const candidate = (explicit || metaContent || originFallback).trim();
   if (!/^https?:\/\/[^/\s]+/i.test(candidate) || candidate.includes('REEMPLAZAR_')) {
     throw new Error('URL base de API no configurada o inválida');
   }

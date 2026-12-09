@@ -1,0 +1,41 @@
+/* SILMA — Tema claro Material Design 3 (WCAG 2.2 AA verificado >= 5.69:1) */
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+  --primary: #1A73E8;
+  --primary-hover: #1557B0;
+  --on-primary: #FFFFFF;
+  --primary-container: #D8E2FF;
+  --on-primary-container: #001A41;
+  --link: #0B57D0;
+
+  --secondary: #475E8C;
+  --on-secondary: #FFFFFF;
+  --secondary-container: #EDF0FF;
+  --on-secondary-container: #15305B;
+
+  --background: #F8FAFD;
+  --on-background: #1F1F1F;
+  --surface: #F8FAFD;
+  --surface-lowest: #FFFFFF;
+  --surface-low: #F2F5FA;
+  --surface-default: #EDF1F8;
+  --surface-high: #E6EBF3;
+  --on-surface: #1F1F1F;
+  --on-surface-variant: #5F6368;
+  --outline: #747780;
+  --outline-variant: #DADCE0;
+
+  --status-normal-text: #137333;
+  --status-normal-container: #E6F4EA;
+  --status-vigilancia-text: #7A5900;
+  --status-vigilancia-container: #FEF7E0;
+  --status-umbral-alto-text: #B3261E;
+  --status-umbral-alto-container: #FCE8E6;
+  --status-sin-datos-text: #5F6368;
+  --status-sin-datos-container: #F1F3F4;
+
+  --info-container: #E8F0FE;
+  --on-info-container: #174EA6;
+  --focus-ring: #0B57D0;
+}

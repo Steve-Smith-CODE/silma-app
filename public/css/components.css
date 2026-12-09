@@ -1,0 +1,478 @@
+/* SILMA — Componentes Material Design 3 (sin Tailwind ni glassmorphism) */
+
+/* Tarjetas */
+.card {
+  background: var(--surface-lowest);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-xs);
+}
+
+.card-tonal {
+  background: var(--surface-low);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+}
+
+.card-interactive {
+  transition: transform var(--motion-fast), box-shadow var(--motion-fast), border-color var(--motion-fast);
+}
+
+.card-interactive:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+  border-color: var(--outline);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+/* Buscador cápsula M3 */
+.search-field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: var(--surface-low);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-full);
+  padding: 0 var(--space-4);
+  min-height: 44px;
+  transition: border-color var(--motion-fast), background-color var(--motion-fast);
+}
+
+.search-field:focus-within {
+  border-color: var(--primary);
+  background: var(--surface-lowest);
+}
+
+.search-field input {
+  border: 0;
+  background: transparent;
+  width: 100%;
+  outline: none;
+  font-size: 0.9375rem;
+}
+
+.search-field input::placeholder {
+  color: var(--on-surface-variant);
+}
+
+/* Botones cápsula M3 (>= 48px táctil accesible) */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-full);
+  border: 1px solid transparent;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color var(--motion-fast), border-color var(--motion-fast), color var(--motion-fast);
+  white-space: nowrap;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.btn-primary:hover {
+  background: var(--primary-hover);
+}
+
+.btn-tonal {
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
+}
+
+.btn-tonal:hover {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+}
+
+.btn-outlined {
+  background: var(--surface-lowest);
+  color: var(--on-surface);
+  border-color: var(--outline-variant);
+}
+
+.btn-outlined:hover {
+  background: var(--surface-low);
+  border-color: var(--outline);
+}
+
+.btn-icon {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-lowest);
+  color: var(--on-surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color var(--motion-fast);
+}
+
+.btn-icon:hover {
+  background: var(--surface-low);
+}
+
+/* Banners informativos / frescura */
+.banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--outline-variant);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.banner-info {
+  background: var(--info-container);
+  color: var(--on-info-container);
+  border-color: transparent;
+}
+
+.banner-warning {
+  background: var(--status-vigilancia-container);
+  color: var(--status-vigilancia-text);
+  border-color: var(--silma-status-vigilancia-fill);
+}
+
+.banner-muted {
+  background: var(--status-sin-datos-container);
+  color: var(--status-sin-datos-text);
+  border-color: var(--outline-variant);
+}
+
+.banner-danger {
+  background: var(--status-umbral-alto-container);
+  color: var(--status-umbral-alto-text);
+  border-color: var(--silma-status-umbral-alto-fill);
+}
+
+.banner-body {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Chips de estado (SIEMPRE icono + texto) */
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.status-chip .material-symbols-rounded {
+  font-size: 16px;
+}
+
+.status-chip[data-level="normal"] {
+  background: var(--status-normal-container);
+  color: var(--status-normal-text);
+}
+
+.status-chip[data-level="vigilancia"] {
+  background: var(--status-vigilancia-container);
+  color: var(--status-vigilancia-text);
+}
+
+.status-chip[data-level="umbral_alto"] {
+  background: var(--status-umbral-alto-container);
+  color: var(--status-umbral-alto-text);
+}
+
+.status-chip[data-level="sin_datos"] {
+  background: var(--status-sin-datos-container);
+  color: var(--status-sin-datos-text);
+}
+
+/* Chips de filtro interactivos */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-lowest);
+  color: var(--on-surface);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--motion-fast), border-color var(--motion-fast);
+}
+
+.filter-chip:hover {
+  background: var(--surface-low);
+}
+
+.filter-chip[aria-pressed="true"] {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  border-color: var(--primary);
+}
+
+.filter-chip .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.dot-normal { background: var(--silma-status-normal-fill); }
+.dot-vigilancia { background: var(--silma-status-vigilancia-fill); }
+.dot-umbral_alto { background: var(--silma-status-umbral-alto-fill); }
+.dot-sin_datos { background: var(--silma-status-sin-datos-fill); }
+
+/* Fila de 5 tarjetas KPI */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.kpi-card {
+  background: var(--surface-lowest);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  box-shadow: var(--shadow-xs);
+}
+
+.kpi-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  color: var(--on-surface-variant);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.kpi-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-default);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kpi-icon[data-tone="primary"] { background: var(--primary-container); color: var(--on-primary-container); }
+.kpi-icon[data-tone="normal"] { background: var(--status-normal-container); color: var(--status-normal-text); }
+.kpi-icon[data-tone="vigilancia"] { background: var(--status-vigilancia-container); color: var(--status-vigilancia-text); }
+.kpi-icon[data-tone="umbral_alto"] { background: var(--status-umbral-alto-container); color: var(--status-umbral-alto-text); }
+.kpi-icon[data-tone="sin_datos"] { background: var(--status-sin-datos-container); color: var(--status-sin-datos-text); }
+
+.kpi-value {
+  font-size: 2rem;
+  line-height: 1.1;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tablas accesibles */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-lg);
+  background: var(--surface-lowest);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.9rem;
+}
+
+.data-table th,
+.data-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--outline-variant);
+}
+
+.data-table th {
+  background: var(--surface-low);
+  color: var(--on-surface-variant);
+  font-weight: 500;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.data-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.data-table tbody tr:hover {
+  background: var(--surface-low);
+}
+
+/* Leyenda cartográfica */
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface-low);
+  border-top: 1px solid var(--outline-variant);
+  font-size: 0.8125rem;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Contenedor Leaflet */
+.map-canvas {
+  width: 100%;
+  height: 460px;
+  background: var(--surface-default);
+  position: relative;
+  z-index: 1;
+}
+
+:root[data-theme="dark"] .leaflet-tile-pane {
+  filter: brightness(0.84) contrast(1.06);
+}
+
+/* Skeletons y estados vacíos */
+.skeleton {
+  background: linear-gradient(90deg, var(--surface-default) 25%, var(--surface-high) 50%, var(--surface-default) 75%);
+  background-size: 200% 100%;
+  animation: silma-shimmer 1.4s ease-in-out infinite;
+  border-radius: var(--radius-default);
+}
+
+@keyframes silma-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: var(--space-3);
+  padding: var(--space-8) var(--space-5);
+  border: 1px dashed var(--outline-variant);
+  border-radius: var(--radius-lg);
+  background: var(--surface-lowest);
+}
+
+.empty-state .material-symbols-rounded {
+  font-size: 40px;
+  color: var(--on-surface-variant);
+}
+
+/* Snackbar */
+.snackbar {
+  position: fixed;
+  left: 50%;
+  bottom: var(--space-6);
+  transform: translateX(-50%);
+  z-index: 900;
+  background: #202124;
+  color: #F8FAFD;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  max-width: min(560px, calc(100vw - 32px));
+}
+
+.snackbar button {
+  background: transparent;
+  border: 0;
+  color: #8AB4F8;
+  font-weight: 500;
+  cursor: pointer;
+  min-height: 36px;
+  padding: 0 var(--space-2);
+}
+
+/* Barra de umbrales (S04) */
+.threshold-meter {
+  position: relative;
+  height: 16px;
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  display: flex;
+  background: var(--surface-default);
+  margin: var(--space-4) 0 var(--space-2);
+}
+
+.threshold-seg-normal { width: 30%; background: var(--silma-status-normal-fill); }
+.threshold-seg-vigilancia { width: 30%; background: var(--silma-status-vigilancia-fill); }
+.threshold-seg-alto { width: 40%; background: var(--silma-status-umbral-alto-fill); }
+
+.threshold-marker {
+  position: absolute;
+  top: -4px;
+  width: 4px;
+  height: 24px;
+  background: var(--on-surface);
+  border-radius: 2px;
+  transform: translateX(-50%);
+}
+
+.threshold-scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--on-surface-variant);
+}
+
+/* Select accesible */
+.select-control {
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-lowest);
+  color: var(--on-surface);
+  font-size: 0.875rem;
+  cursor: pointer;
+}

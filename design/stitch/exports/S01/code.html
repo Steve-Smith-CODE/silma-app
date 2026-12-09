@@ -1,0 +1,781 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SILMA — Inicio | Sistema Libre de Monitoreo de Lluvias de Ayacucho</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'status-normal-fill': '#34A853',
+        'status-vigilancia-fill': '#FBBC04',
+        'status-umbral-alto-fill': '#EA4335',
+        'status-sin-datos-fill': '#9AA0A6',
+        'status-normal-text': '#137333',
+        'status-vigilancia-text': '#7A5900',
+        'status-umbral-alto-text': '#B3261E',
+        'status-sin-datos-text': '#5F6368',
+        'light-primary': '#1A73E8',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#D8E2FF',
+        'light-on-primary-container': '#001A41',
+        'light-link': '#0B57D0',
+        'light-secondary': '#475E8C',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EDF0FF',
+        'light-on-secondary-container': '#15305B',
+        'light-background': '#F8FAFD',
+        'light-on-background': '#1F1F1F',
+        'light-surface': '#F8FAFD',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2F5FA',
+        'light-surface-container': '#EDF1F8',
+        'light-surface-container-high': '#E6EBF3',
+        'light-on-surface': '#1F1F1F',
+        'light-on-surface-variant': '#5F6368',
+        'light-outline': '#747780',
+        'light-outline-variant': '#DADCE0',
+        'light-status-normal-container': '#E6F4EA',
+        'light-status-vigilancia-container': '#FEF7E0',
+        'light-status-umbral-alto-container': '#FCE8E6',
+        'light-status-sin-datos-container': '#F1F3F4',
+        'light-info-container': '#E8F0FE',
+        'light-on-info-container': '#174EA6',
+        'dark-primary': '#ADC7FF',
+        'dark-on-primary': '#002E68',
+        'dark-primary-container': '#004493',
+        'dark-on-primary-container': '#D8E2FF',
+        'dark-link': '#8AB4F8',
+        'dark-secondary': '#AFC7FB',
+        'dark-on-secondary': '#15305B',
+        'dark-secondary-container': '#2E4673',
+        'dark-on-secondary-container': '#D8E2FF',
+        'dark-background': '#10131A',
+        'dark-on-background': '#E3E3E8',
+        'dark-surface': '#10131A',
+        'dark-surface-container-lowest': '#0B0E15',
+        'dark-surface-container-low': '#191C23',
+        'dark-surface-container': '#1D2027',
+        'dark-surface-container-high': '#272A31',
+        'dark-on-surface': '#E3E3E8',
+        'dark-on-surface-variant': '#C1C6D6',
+        'dark-outline': '#8B909F',
+        'dark-outline-variant': '#414754',
+        'dark-status-normal-container': '#003914',
+        'dark-status-vigilancia-container': '#402D00',
+        'dark-status-umbral-alto-container': '#690002',
+        'dark-status-sin-datos-container': '#2B3136',
+        'dark-info-container': '#172E54',
+        'dark-on-info-container': '#D8E2FF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Roboto"', 'sans-serif'],
+        'headline': ['"Roboto"', 'sans-serif'],
+        'title': ['"Roboto"', 'sans-serif'],
+        'body': ['"Roboto"', 'sans-serif'],
+        'label': ['"Roboto"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '500' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '500' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0.15px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased">
+
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top App Bar -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-b border-light-outline-variant dark:border-dark-outline-variant px-gutter-lg py-gutter-sm">
+      <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-gutter-md">
+
+        <!-- Brand: water_drop + SILMA + Lluvias de Ayacucho -->
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-10 h-10 rounded-md bg-light-primary-container dark:bg-dark-primary-container text-light-primary dark:text-dark-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-rounded text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">water_drop</span>
+          </div>
+          <div class="flex flex-col">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface tracking-tight">SILMA</span>
+              <span class="inline-flex items-center rounded-sm bg-light-surface-container dark:bg-dark-surface-container px-gutter-sm py-0.5 font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">PROTOTIPO</span>
+            </div>
+            <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Lluvias de Ayacucho</span>
+          </div>
+        </div>
+
+        <!-- Searchbar: Buscar provincia -->
+        <div class="flex-1 max-w-md min-w-[240px]">
+          <!-- COMPONENT: searchbar-standard -->
+          <form id="province-search-form" data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" class="flex items-center gap-gutter-sm w-full rounded-full bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-xs min-h-[40px] focus-within:border-light-primary dark:focus-within:border-dark-primary focus-within:bg-light-surface-container-lowest dark:focus-within:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change">
+            <button type="submit" aria-label="Buscar provincia" class="inline-flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">
+              <span class="material-symbols-rounded text-[20px]" aria-hidden="true">search</span>
+            </button>
+            <input id="search-input-01" type="search" aria-label="Buscar provincia" placeholder="Buscar provincia" class="w-full bg-transparent border-none p-0 text-body-md font-body text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0">
+          </form>
+        </div>
+
+        <!-- Right Controls: Timestamp + Actualizar + Theme Toggle -->
+        <div class="flex items-center gap-gutter-md">
+          <span id="last-updated-text" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+            Actualizado: 08/12/2026 10:00 (hora de Lima)
+          </span>
+
+          <!-- COMPONENT: button-with-icon -->
+          <button id="refresh-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container px-gutter-md py-gutter-sm min-h-[40px] transition-colors duration-state-change ease-state-change hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+            <span class="material-symbols-rounded text-[18px]" aria-hidden="true">refresh</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Actualizar</span>
+          </button>
+
+          <!-- COMPONENT: button-icon -->
+          <button id="theme-toggle-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Cambiar tema claro u oscuro" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant transition-colors duration-state-change ease-state-change hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+            <span id="theme-icon" class="material-symbols-rounded text-[20px]" aria-hidden="true">dark_mode</span>
+          </button>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- App Body: Left Navigation Rail + Main Content -->
+    <div class="flex-1 flex min-h-[1024px] max-w-[1440px] w-full mx-auto" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+      <!-- Left Navigation Rail -->
+      <aside aria-label="Navegación principal" class="w-[96px] shrink-0 min-h-[1024px] bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-r border-light-outline-variant dark:border-dark-outline-variant py-gutter-md px-gutter-xs flex flex-col items-center gap-gutter-sm" data-stitch-vh="min-h-[1024px]===min-h-screen">
+        <nav class="w-full flex flex-col items-center gap-gutter-sm">
+          <a href="#inicio" aria-current="page" class="w-full flex flex-col items-center gap-gutter-xs py-gutter-xs group focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary rounded-md">
+            <span class="w-14 h-8 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container flex items-center justify-center">
+              <span class="material-symbols-rounded text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
+            </span>
+            <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface text-center">Inicio</span>
+          </a>
+
+          <a href="#mapa" class="w-full flex flex-col items-center gap-gutter-xs py-gutter-xs group focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary rounded-md">
+            <span class="w-14 h-8 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant group-hover:bg-light-surface-container dark:group-hover:bg-dark-surface-container flex items-center justify-center transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-rounded text-[20px]" aria-hidden="true">map</span>
+            </span>
+            <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-center">Mapa</span>
+          </a>
+
+          <a href="#provincias" class="w-full flex flex-col items-center gap-gutter-xs py-gutter-xs group focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary rounded-md">
+            <span class="w-14 h-8 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant group-hover:bg-light-surface-container dark:group-hover:bg-dark-surface-container flex items-center justify-center transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-rounded text-[20px]" aria-hidden="true">location_city</span>
+            </span>
+            <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-center">Provincias</span>
+          </a>
+
+          <a href="#vigilancia" class="w-full flex flex-col items-center gap-gutter-xs py-gutter-xs group focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary rounded-md">
+            <span class="w-14 h-8 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant group-hover:bg-light-surface-container dark:group-hover:bg-dark-surface-container flex items-center justify-center transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-rounded text-[20px]" aria-hidden="true">visibility</span>
+            </span>
+            <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-center">Vigilancia</span>
+          </a>
+
+          <a href="#reportes" class="w-full flex flex-col items-center gap-gutter-xs py-gutter-xs group focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary rounded-md">
+            <span class="w-14 h-8 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant group-hover:bg-light-surface-container dark:group-hover:bg-dark-surface-container flex items-center justify-center transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-rounded text-[20px]" aria-hidden="true">description</span>
+            </span>
+            <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-center">Reportes</span>
+          </a>
+
+          <a href="#transparencia" class="w-full flex flex-col items-center gap-gutter-xs py-gutter-xs group focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary rounded-md">
+            <span class="w-14 h-8 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant group-hover:bg-light-surface-container dark:group-hover:bg-dark-surface-container flex items-center justify-center transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-rounded text-[20px]" aria-hidden="true">policy</span>
+            </span>
+            <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-center">Transparencia</span>
+          </a>
+
+          <a href="#acerca" class="w-full flex flex-col items-center gap-gutter-xs py-gutter-xs group focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary rounded-md">
+            <span class="w-14 h-8 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant group-hover:bg-light-surface-container dark:group-hover:bg-dark-surface-container flex items-center justify-center transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-rounded text-[20px]" aria-hidden="true">info</span>
+            </span>
+            <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-center">Acerca de</span>
+          </a>
+        </nav>
+      </aside>
+
+      <!-- Main Workspace -->
+      <main class="flex-1 flex flex-col justify-between p-gutter-lg gap-gutter-lg min-w-0">
+
+        <div class="flex flex-col gap-gutter-lg">
+
+          <!-- Page Title & Discreet Info Banner -->
+          <div class="flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-baseline justify-between gap-gutter-sm">
+              <h1 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface text-balance">
+                Panorama provincial de precipitación pronosticada
+              </h1>
+              <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                Región Ayacucho · Pronóstico diario (24 h)
+              </span>
+            </div>
+
+            <!-- COMPONENT: banner-info -->
+            <div role="region" aria-label="Aviso de información referencial" data-component-id="banner-info" data-component-type="banner" data-component-variant="info" class="flex items-center gap-gutter-md rounded-md bg-light-info-container dark:bg-dark-info-container text-light-on-info-container dark:text-dark-on-info-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-sm">
+              <span class="material-symbols-rounded text-[20px] shrink-0" aria-hidden="true">info</span>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-pretty">
+                Información referencial basada en pronóstico. No es alerta oficial ni sustituye a SENAMHI, INDECI o CENEPRED.
+              </p>
+            </div>
+          </div>
+
+          <!-- Row of 5 Indicator Cards -->
+          <section aria-label="Resumen de estados provinciales" class="grid grid-cols-2 md:grid-cols-5 items-stretch gap-gutter-md">
+            <!-- Card 1: Total provincias -->
+            <article data-component-id="card-kpi" data-component-type="card" data-component-variant="elevated" class="h-full rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant shadow-sm p-gutter-md flex flex-col justify-between gap-gutter-sm">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">Total provincias</span>
+                <span class="material-symbols-rounded text-[20px] text-light-primary dark:text-dark-primary" aria-hidden="true">location_on</span>
+              </header>
+              <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">11</p>
+            </article>
+
+            <!-- Card 2: Normal -->
+            <article data-component-id="card-kpi" data-component-type="card" data-component-variant="elevated" class="h-full rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant shadow-sm p-gutter-md flex flex-col justify-between gap-gutter-sm">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-status-normal-text dark:text-dark-on-surface">Normal</span>
+                <span class="material-symbols-rounded text-[20px] text-status-normal-text dark:text-dark-on-surface" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+              </header>
+              <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">6</p>
+            </article>
+
+            <!-- Card 3: Vigilancia -->
+            <article data-component-id="card-kpi" data-component-type="card" data-component-variant="elevated" class="h-full rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant shadow-sm p-gutter-md flex flex-col justify-between gap-gutter-sm">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-status-vigilancia-text dark:text-dark-on-surface">Vigilancia</span>
+                <span class="material-symbols-rounded text-[20px] text-status-vigilancia-text dark:text-dark-on-surface" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">visibility</span>
+              </header>
+              <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">3</p>
+            </article>
+
+            <!-- Card 4: Umbral alto -->
+            <article data-component-id="card-kpi" data-component-type="card" data-component-variant="elevated" class="h-full rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant shadow-sm p-gutter-md flex flex-col justify-between gap-gutter-sm">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-status-umbral-alto-text dark:text-dark-on-surface">Umbral alto</span>
+                <span class="material-symbols-rounded text-[20px] text-status-umbral-alto-text dark:text-dark-on-surface" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">warning</span>
+              </header>
+              <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">2</p>
+            </article>
+
+            <!-- Card 5: Sin datos -->
+            <article data-component-id="card-kpi" data-component-type="card" data-component-variant="elevated" class="h-full rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant shadow-sm p-gutter-md flex flex-col justify-between gap-gutter-sm">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-status-sin-datos-text dark:text-dark-on-surface-variant">Sin datos</span>
+                <span class="material-symbols-rounded text-[20px] text-status-sin-datos-text dark:text-dark-on-surface-variant" aria-hidden="true">help</span>
+              </header>
+              <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">0</p>
+            </article>
+          </section>
+
+          <!-- Main Block: 2/3 Map of Ayacucho + 1/3 Top Precipitation List -->
+          <section class="grid grid-cols-12 gap-gutter-lg items-stretch">
+
+            <!-- Map Card (2/3 width -> 8 cols) -->
+            <article data-component-id="card-map" data-component-type="card" data-component-variant="elevated" class="col-span-12 lg:col-span-8 rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+              <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                <div>
+                  <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">
+                    Mapa regional de precipitación — Ayacucho
+                  </h2>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    Selecciona una provincia en el mapa o en la lista para ver su pronóstico diario referencial.
+                  </p>
+                </div>
+                <span id="selected-province-pill" class="inline-flex items-center gap-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container px-gutter-md py-gutter-xs font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
+                  <span class="material-symbols-rounded text-[16px] text-light-primary dark:text-dark-primary" aria-hidden="true">my_location</span>
+                  <span>La Mar · 42.8 mm</span>
+                </span>
+              </header>
+
+              <!-- Map Viewport -->
+              <div class="relative rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden flex-1 min-h-[460px] flex items-center justify-center">
+                <svg id="ayacucho-map" viewBox="0 0 720 520" class="w-full h-full max-h-[500px]" role="img" aria-label="Mapa de las 11 provincias de Ayacucho con marcadores de estado de precipitación">
+                  <!-- Subtle Cartographic Grid -->
+                  <g stroke="#DADCE0" stroke-width="0.75" stroke-dasharray="4 4" opacity="0.6">
+                    <line x1="0" y1="130" x2="720" y2="130"></line>
+                    <line x1="0" y1="260" x2="720" y2="260"></line>
+                    <line x1="0" y1="390" x2="720" y2="390"></line>
+                    <line x1="180" y1="0" x2="180" y2="520"></line>
+                    <line x1="360" y1="0" x2="360" y2="520"></line>
+                    <line x1="540" y1="0" x2="540" y2="520"></line>
+                  </g>
+
+                  <!-- Neighboring Region Context Labels -->
+                  <g fill="#5F6368" font-family="Roboto, sans-serif" font-size="11" font-weight="500" opacity="0.75">
+                    <text x="275" y="42">JUNÍN</text>
+                    <text x="470" y="105">CUSCO</text>
+                    <text x="140" y="155">HUANCAVELICA</text>
+                    <text x="485" y="275">APURÍMAC</text>
+                    <text x="115" y="410">ICA</text>
+                    <text x="480" y="470">AREQUIPA</text>
+                  </g>
+
+                  <!-- Ayacucho Region Silhouette -->
+                  <path d="M270,56 L332,62 L378,94 L424,132 L438,184 L412,232 L442,272 L438,318 L412,356 L452,394 L468,442 L434,476 L378,464 L322,472 L274,448 L226,416 L202,368 L228,318 L244,274 L222,226 L246,174 L236,120 Z" stroke="#747780" stroke-width="2" class="fill-light-surface-container-lowest dark:fill-dark-surface-container"></path>
+
+                  <!-- Subtle Internal Provincial Borders -->
+                  <g stroke="#DADCE0" stroke-width="1.2" fill="none">
+                    <path d="M246,174 L322,164 L398,144"></path>
+                    <path d="M322,164 L334,218 L412,232"></path>
+                    <path d="M222,226 L304,234 L334,218"></path>
+                    <path d="M304,234 L326,288 L438,318"></path>
+                    <path d="M244,274 L326,288 L312,344"></path>
+                    <path d="M228,318 L312,344 L412,356"></path>
+                    <path d="M202,368 L318,392 L378,464"></path>
+                    <path d="M318,392 L414,412 L452,394"></path>
+                  </g>
+
+                  <!-- Subtle Hydrographic River Line (Mantaro / Apurímac / Pampas) -->
+                  <path d="M288,68 Q318,98 310,126 T362,158 T418,220" fill="none" stroke="#D8E2FF" stroke-width="2.5" stroke-linecap="round"></path>
+
+                  <!-- 11 Provincial Markers (colored fill + dark border #1F1F1F) -->
+                  <g id="map-markers">
+                    <!-- Huanta (Umbral alto - 36.4 mm) -->
+                    <g class="province-marker cursor-pointer" data-province="Huanta" transform="translate(298, 108)">
+                      <circle r="11" fill="#EA4335" stroke="#1F1F1F" stroke-width="2"></circle>
+                      <text x="16" y="4" font-family="Roboto, sans-serif" font-size="12" font-weight="500" class="fill-light-on-surface dark:fill-dark-on-background">Huanta</text>
+                    </g>
+
+                    <!-- La Mar (Umbral alto - 42.8 mm) -->
+                    <g class="province-marker cursor-pointer" data-province="La Mar" transform="translate(382, 136)">
+                      <circle r="12" fill="#EA4335" stroke="#1F1F1F" stroke-width="2"></circle>
+                      <text x="16" y="4" font-family="Roboto, sans-serif" font-size="12" font-weight="700" class="fill-light-on-surface dark:fill-dark-on-background">La Mar</text>
+                    </g>
+
+                    <!-- Huamanga (Vigilancia - 21.5 mm) -->
+                    <g class="province-marker cursor-pointer" data-province="Huamanga" transform="translate(292, 178)">
+                      <circle r="10" fill="#FBBC04" stroke="#1F1F1F" stroke-width="2"></circle>
+                      <text x="-76" y="4" font-family="Roboto, sans-serif" font-size="12" font-weight="500" class="fill-light-on-surface dark:fill-dark-on-background">Huamanga</text>
+                    </g>
+
+                    <!-- Cangallo (Vigilancia - 15.6 mm) -->
+                    <g class="province-marker cursor-pointer" data-province="Cangallo" transform="translate(286, 224)">
+                      <circle r="10" fill="#FBBC04" stroke="#1F1F1F" stroke-width="2"></circle>
+                      <text x="-66" y="4" font-family="Roboto, sans-serif" font-size="12" font-weight="500" class="fill-light-on-surface dark:fill-dark-on-background">Cangallo</text>
+                    </g>
+
+                    <!-- Vilcashuamán (Vigilancia - 18.2 mm) -->
+                    <g class="province-marker cursor-pointer" data-province="Vilcashuamán" transform="translate(362, 226)">
+                      <circle r="10" fill="#FBBC04" stroke="#1F1F1F" stroke-width="2"></circle>
+                      <text x="15" y="4" font-family="Roboto, sans-serif" font-size="12" font-weight="500" class="fill-light-on-surface dark:fill-dark-on-background">Vilcashuamán</text>
+                    </g>
+
+                    <!-- Víctor Fajardo (Normal - 9.4 mm) -->
+                    <g class="province-marker cursor-pointer" data-province="Víctor Fajardo" transform="translate(296, 272)">
+                      <circle r="9" fill="#34A853" stroke="#1F1F1F" stroke-width="2"></circle>
+                      <text x="-94" y="4" font-family="Roboto, sans-serif" font-size="12" font-weight="500" class="fill-light-on-surface dark:fill-dark-on-background">Víctor Fajardo</text>
+                    </g>
+
+                    <!-- Sucre (Normal - 8.1 mm) -->
+                    <g class="province-marker cursor-pointer" data-province="Sucre" transform="translate(378, 294)">
+                      <circle r="9" fill="#34A853" stroke="#1F1F1F" stroke-width="2"></circle>
+                      <text x="14" y="4" font-family="Roboto, sans-serif" font-size="12" font-weight="500" class="fill-light-on-surface dark:fill-dark-on-background">Sucre</text>
+                    </g>
+
+                    <!-- Huanca Sancos (Normal - 6.8 mm) -->
+                    <g class="province-marker cursor-pointer" data-province="Huanca Sancos" transform="translate(258, 326)">
+                      <circle r="9" fill="#34A853" stroke="#1F1F1F" stroke-width="2"></circle>
+                      <text x="-102" y="4" font-family="Roboto, sans-serif" font-size="12" font-weight="500" class="fill-light-on-surface dark:fill-dark-on-background">Huanca Sancos</text>
+                    </g>
+
+                    <!-- Lucanas (Normal - 4.5 mm) -->
+                    <g class="province-marker cursor-pointer" data-province="Lucanas" transform="translate(278, 396)">
+                      <circle r="9" fill="#34A853" stroke="#1F1F1F" stroke-width="2"></circle>
+                      <text x="14" y="4" font-family="Roboto, sans-serif" font-size="12" font-weight="500" class="fill-light-on-surface dark:fill-dark-on-background">Lucanas</text>
+                    </g>
+
+                    <!-- Parinacochas (Normal - 3.2 mm) -->
+                    <g class="province-marker cursor-pointer" data-province="Parinacochas" transform="translate(372, 422)">
+                      <circle r="9" fill="#34A853" stroke="#1F1F1F" stroke-width="2"></circle>
+                      <text x="-90" y="18" font-family="Roboto, sans-serif" font-size="12" font-weight="500" class="fill-light-on-surface dark:fill-dark-on-background">Parinacochas</text>
+                    </g>
+
+                    <!-- Páucar del Sara Sara (Normal - 2.0 mm) -->
+                    <g class="province-marker cursor-pointer" data-province="Páucar del Sara Sara" transform="translate(432, 444)">
+                      <circle r="9" fill="#34A853" stroke="#1F1F1F" stroke-width="2"></circle>
+                      <text x="-132" y="24" font-family="Roboto, sans-serif" font-size="12" font-weight="500" class="fill-light-on-surface dark:fill-dark-on-background">Páucar del Sara Sara</text>
+                    </g>
+                  </g>
+                </svg>
+
+                <!-- Floating Province Detail Box (Top Left of Map) -->
+                <div id="map-detail-card" class="absolute top-gutter-md left-gutter-md rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant shadow-sm px-gutter-md py-gutter-sm flex items-center gap-gutter-md">
+                  <div>
+                    <p id="detail-name" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">La Mar</p>
+                    <p id="detail-mm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Pronóstico 24 h: 42.8 mm</p>
+                  </div>
+                  <span id="detail-chip" class="inline-flex items-center gap-gutter-xs rounded-full bg-light-status-umbral-alto-container dark:bg-dark-status-umbral-alto-container text-status-umbral-alto-text dark:text-dark-on-surface px-gutter-sm py-gutter-xs font-label text-label-md">
+                    <span class="material-symbols-rounded text-[16px]" aria-hidden="true">warning</span>
+                    <span>Umbral alto</span>
+                  </span>
+                </div>
+              </div>
+
+              <!-- 4-State Legend -->
+              <footer class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-xs">
+                <div class="flex flex-wrap items-center gap-gutter-lg" aria-label="Leyenda de estados">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="w-3.5 h-3.5 rounded-full bg-status-normal-fill border-2 border-light-on-surface inline-block" aria-hidden="true"></span>
+                    <span class="material-symbols-rounded text-[16px] text-status-normal-text dark:text-dark-on-surface" aria-hidden="true">check_circle</span>
+                    <span class="font-label text-label-md text-status-normal-text dark:text-dark-on-surface">Normal (&lt; 15 mm)</span>
+                  </div>
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="w-3.5 h-3.5 rounded-full bg-status-vigilancia-fill border-2 border-light-on-surface inline-block" aria-hidden="true"></span>
+                    <span class="material-symbols-rounded text-[16px] text-status-vigilancia-text dark:text-dark-on-surface" aria-hidden="true">visibility</span>
+                    <span class="font-label text-label-md text-status-vigilancia-text dark:text-dark-on-surface">Vigilancia (15–30 mm)</span>
+                  </div>
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="w-3.5 h-3.5 rounded-full bg-status-umbral-alto-fill border-2 border-light-on-surface inline-block" aria-hidden="true"></span>
+                    <span class="material-symbols-rounded text-[16px] text-status-umbral-alto-text dark:text-dark-on-surface" aria-hidden="true">warning</span>
+                    <span class="font-label text-label-md text-status-umbral-alto-text dark:text-dark-on-surface">Umbral alto (&gt; 30 mm)</span>
+                  </div>
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="w-3.5 h-3.5 rounded-full bg-status-sin-datos-fill border-2 border-light-on-surface inline-block" aria-hidden="true"></span>
+                    <span class="material-symbols-rounded text-[16px] text-status-sin-datos-text dark:text-dark-on-surface-variant" aria-hidden="true">help</span>
+                    <span class="font-label text-label-md text-status-sin-datos-text dark:text-dark-on-surface-variant">Sin datos</span>
+                  </div>
+                </div>
+              </footer>
+            </article>
+
+            <!-- Right Panel: Provincias con mayor precipitación (1/3 width -> 4 cols) -->
+            <article data-component-id="card-province-list" data-component-type="card" data-component-variant="elevated" class="col-span-12 lg:col-span-4 rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <div>
+                  <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">
+                    Provincias con mayor precipitación
+                  </h2>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    Acumulado diario pronosticado (mm)
+                  </p>
+                </div>
+              </header>
+
+              <ul id="province-list" class="flex flex-col divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+                <!-- 1. La Mar -->
+                <li data-province-item="La Mar" class="py-gutter-sm flex items-center justify-between gap-gutter-sm cursor-pointer hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container px-gutter-xs rounded-sm transition-colors duration-state-change ease-state-change">
+                  <div class="flex flex-col">
+                    <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">La Mar</span>
+                  </div>
+                  <div class="flex items-center gap-gutter-sm shrink-0">
+                    <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">42.8 mm</span>
+                    <!-- COMPONENT: chip-status-umbral-alto -->
+                    <span data-component-id="chip-status-umbral-alto" data-component-type="chip" data-component-variant="with-icon" class="inline-flex items-center gap-gutter-xs rounded-full bg-light-status-umbral-alto-container dark:bg-dark-status-umbral-alto-container text-status-umbral-alto-text dark:text-dark-on-surface px-gutter-sm py-gutter-xs">
+                      <span class="material-symbols-rounded text-[16px]" aria-hidden="true">warning</span>
+                      <span data-design-text-token="label-md" class="font-label text-label-md">Umbral alto</span>
+                    </span>
+                  </div>
+                </li>
+
+                <!-- 2. Huanta -->
+                <li data-province-item="Huanta" class="py-gutter-sm flex items-center justify-between gap-gutter-sm cursor-pointer hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container px-gutter-xs rounded-sm transition-colors duration-state-change ease-state-change">
+                  <div class="flex flex-col">
+                    <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Huanta</span>
+                  </div>
+                  <div class="flex items-center gap-gutter-sm shrink-0">
+                    <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">36.4 mm</span>
+                    <span data-component-id="chip-status-umbral-alto" data-component-type="chip" data-component-variant="with-icon" class="inline-flex items-center gap-gutter-xs rounded-full bg-light-status-umbral-alto-container dark:bg-dark-status-umbral-alto-container text-status-umbral-alto-text dark:text-dark-on-surface px-gutter-sm py-gutter-xs">
+                      <span class="material-symbols-rounded text-[16px]" aria-hidden="true">warning</span>
+                      <span data-design-text-token="label-md" class="font-label text-label-md">Umbral alto</span>
+                    </span>
+                  </div>
+                </li>
+
+                <!-- 3. Huamanga -->
+                <li data-province-item="Huamanga" class="py-gutter-sm flex items-center justify-between gap-gutter-sm cursor-pointer hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container px-gutter-xs rounded-sm transition-colors duration-state-change ease-state-change">
+                  <div class="flex flex-col">
+                    <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Huamanga</span>
+                  </div>
+                  <div class="flex items-center gap-gutter-sm shrink-0">
+                    <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">21.5 mm</span>
+                    <!-- COMPONENT: chip-status-vigilancia -->
+                    <span data-component-id="chip-status-vigilancia" data-component-type="chip" data-component-variant="with-icon" class="inline-flex items-center gap-gutter-xs rounded-full bg-light-status-vigilancia-container dark:bg-dark-status-vigilancia-container text-status-vigilancia-text dark:text-dark-on-surface px-gutter-sm py-gutter-xs">
+                      <span class="material-symbols-rounded text-[16px]" aria-hidden="true">visibility</span>
+                      <span data-design-text-token="label-md" class="font-label text-label-md">Vigilancia</span>
+                    </span>
+                  </div>
+                </li>
+
+                <!-- 4. Vilcashuamán -->
+                <li data-province-item="Vilcashuamán" class="py-gutter-sm flex items-center justify-between gap-gutter-sm cursor-pointer hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container px-gutter-xs rounded-sm transition-colors duration-state-change ease-state-change">
+                  <div class="flex flex-col">
+                    <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Vilcashuamán</span>
+                  </div>
+                  <div class="flex items-center gap-gutter-sm shrink-0">
+                    <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">18.2 mm</span>
+                    <span data-component-id="chip-status-vigilancia" data-component-type="chip" data-component-variant="with-icon" class="inline-flex items-center gap-gutter-xs rounded-full bg-light-status-vigilancia-container dark:bg-dark-status-vigilancia-container text-status-vigilancia-text dark:text-dark-on-surface px-gutter-sm py-gutter-xs">
+                      <span class="material-symbols-rounded text-[16px]" aria-hidden="true">visibility</span>
+                      <span data-design-text-token="label-md" class="font-label text-label-md">Vigilancia</span>
+                    </span>
+                  </div>
+                </li>
+
+                <!-- 5. Cangallo -->
+                <li data-province-item="Cangallo" class="py-gutter-sm flex items-center justify-between gap-gutter-sm cursor-pointer hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container px-gutter-xs rounded-sm transition-colors duration-state-change ease-state-change">
+                  <div class="flex flex-col">
+                    <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Cangallo</span>
+                  </div>
+                  <div class="flex items-center gap-gutter-sm shrink-0">
+                    <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">15.6 mm</span>
+                    <span data-component-id="chip-status-vigilancia" data-component-type="chip" data-component-variant="with-icon" class="inline-flex items-center gap-gutter-xs rounded-full bg-light-status-vigilancia-container dark:bg-dark-status-vigilancia-container text-status-vigilancia-text dark:text-dark-on-surface px-gutter-sm py-gutter-xs">
+                      <span class="material-symbols-rounded text-[16px]" aria-hidden="true">visibility</span>
+                      <span data-design-text-token="label-md" class="font-label text-label-md">Vigilancia</span>
+                    </span>
+                  </div>
+                </li>
+
+                <!-- 6. Víctor Fajardo -->
+                <li data-province-item="Víctor Fajardo" class="py-gutter-sm flex items-center justify-between gap-gutter-sm cursor-pointer hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container px-gutter-xs rounded-sm transition-colors duration-state-change ease-state-change">
+                  <div class="flex flex-col">
+                    <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Víctor Fajardo</span>
+                  </div>
+                  <div class="flex items-center gap-gutter-sm shrink-0">
+                    <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">9.4 mm</span>
+                    <!-- COMPONENT: chip-status-normal -->
+                    <span data-component-id="chip-status-normal" data-component-type="chip" data-component-variant="with-icon" class="inline-flex items-center gap-gutter-xs rounded-full bg-light-status-normal-container dark:bg-dark-status-normal-container text-status-normal-text dark:text-dark-on-surface px-gutter-sm py-gutter-xs">
+                      <span class="material-symbols-rounded text-[16px]" aria-hidden="true">check_circle</span>
+                      <span data-design-text-token="label-md" class="font-label text-label-md">Normal</span>
+                    </span>
+                  </div>
+                </li>
+
+                <!-- 7. Sucre -->
+                <li data-province-item="Sucre" class="py-gutter-sm flex items-center justify-between gap-gutter-sm cursor-pointer hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container px-gutter-xs rounded-sm transition-colors duration-state-change ease-state-change">
+                  <div class="flex flex-col">
+                    <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Sucre</span>
+                  </div>
+                  <div class="flex items-center gap-gutter-sm shrink-0">
+                    <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">8.1 mm</span>
+                    <span data-component-id="chip-status-normal" data-component-type="chip" data-component-variant="with-icon" class="inline-flex items-center gap-gutter-xs rounded-full bg-light-status-normal-container dark:bg-dark-status-normal-container text-status-normal-text dark:text-dark-on-surface px-gutter-sm py-gutter-xs">
+                      <span class="material-symbols-rounded text-[16px]" aria-hidden="true">check_circle</span>
+                      <span data-design-text-token="label-md" class="font-label text-label-md">Normal</span>
+                    </span>
+                  </div>
+                </li>
+
+                <!-- 8. Huanca Sancos -->
+                <li data-province-item="Huanca Sancos" class="py-gutter-sm flex items-center justify-between gap-gutter-sm cursor-pointer hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container px-gutter-xs rounded-sm transition-colors duration-state-change ease-state-change">
+                  <div class="flex flex-col">
+                    <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Huanca Sancos</span>
+                  </div>
+                  <div class="flex items-center gap-gutter-sm shrink-0">
+                    <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">6.8 mm</span>
+                    <span data-component-id="chip-status-normal" data-component-type="chip" data-component-variant="with-icon" class="inline-flex items-center gap-gutter-xs rounded-full bg-light-status-normal-container dark:bg-dark-status-normal-container text-status-normal-text dark:text-dark-on-surface px-gutter-sm py-gutter-xs">
+                      <span class="material-symbols-rounded text-[16px]" aria-hidden="true">check_circle</span>
+                      <span data-design-text-token="label-md" class="font-label text-label-md">Normal</span>
+                    </span>
+                  </div>
+                </li>
+
+                <!-- 9. Lucanas -->
+                <li data-province-item="Lucanas" class="py-gutter-sm flex items-center justify-between gap-gutter-sm cursor-pointer hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container px-gutter-xs rounded-sm transition-colors duration-state-change ease-state-change">
+                  <div class="flex flex-col">
+                    <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Lucanas</span>
+                  </div>
+                  <div class="flex items-center gap-gutter-sm shrink-0">
+                    <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">4.5 mm</span>
+                    <span data-component-id="chip-status-normal" data-component-type="chip" data-component-variant="with-icon" class="inline-flex items-center gap-gutter-xs rounded-full bg-light-status-normal-container dark:bg-dark-status-normal-container text-status-normal-text dark:text-dark-on-surface px-gutter-sm py-gutter-xs">
+                      <span class="material-symbols-rounded text-[16px]" aria-hidden="true">check_circle</span>
+                      <span data-design-text-token="label-md" class="font-label text-label-md">Normal</span>
+                    </span>
+                  </div>
+                </li>
+
+                <!-- 10. Parinacochas -->
+                <li data-province-item="Parinacochas" class="py-gutter-sm flex items-center justify-between gap-gutter-sm cursor-pointer hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container px-gutter-xs rounded-sm transition-colors duration-state-change ease-state-change">
+                  <div class="flex flex-col">
+                    <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Parinacochas</span>
+                  </div>
+                  <div class="flex items-center gap-gutter-sm shrink-0">
+                    <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">3.2 mm</span>
+                    <span data-component-id="chip-status-normal" data-component-type="chip" data-component-variant="with-icon" class="inline-flex items-center gap-gutter-xs rounded-full bg-light-status-normal-container dark:bg-dark-status-normal-container text-status-normal-text dark:text-dark-on-surface px-gutter-sm py-gutter-xs">
+                      <span class="material-symbols-rounded text-[16px]" aria-hidden="true">check_circle</span>
+                      <span data-design-text-token="label-md" class="font-label text-label-md">Normal</span>
+                    </span>
+                  </div>
+                </li>
+
+                <!-- 11. Páucar del Sara Sara -->
+                <li data-province-item="Páucar del Sara Sara" class="py-gutter-sm flex items-center justify-between gap-gutter-sm cursor-pointer hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container px-gutter-xs rounded-sm transition-colors duration-state-change ease-state-change">
+                  <div class="flex flex-col">
+                    <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Páucar del Sara Sara</span>
+                  </div>
+                  <div class="flex items-center gap-gutter-sm shrink-0">
+                    <span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">2.0 mm</span>
+                    <span data-component-id="chip-status-normal" data-component-type="chip" data-component-variant="with-icon" class="inline-flex items-center gap-gutter-xs rounded-full bg-light-status-normal-container dark:bg-dark-status-normal-container text-status-normal-text dark:text-dark-on-surface px-gutter-sm py-gutter-xs">
+                      <span class="material-symbols-rounded text-[16px]" aria-hidden="true">check_circle</span>
+                      <span data-design-text-token="label-md" class="font-label text-label-md">Normal</span>
+                    </span>
+                  </div>
+                </li>
+              </ul>
+            </article>
+
+          </section>
+        </div>
+
+        <!-- Footer -->
+        <footer class="pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
+          <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            Fuente: <a href="#fuente" class="text-light-link dark:text-dark-link hover:underline">Open-Meteo (CC BY 4.0)</a> · Pronóstico diario · Umbrales de demostración v0.1 · Datos de prototipo
+          </p>
+          <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            SILMA Ayacucho — Uso informativo referencial
+          </p>
+        </footer>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const provincesData = {
+        "La Mar": { mm: "42.8", status: "Umbral alto", icon: "warning", bg: "bg-light-status-umbral-alto-container dark:bg-dark-status-umbral-alto-container", text: "text-status-umbral-alto-text dark:text-dark-on-surface" },
+        "Huanta": { mm: "36.4", status: "Umbral alto", icon: "warning", bg: "bg-light-status-umbral-alto-container dark:bg-dark-status-umbral-alto-container", text: "text-status-umbral-alto-text dark:text-dark-on-surface" },
+        "Huamanga": { mm: "21.5", status: "Vigilancia", icon: "visibility", bg: "bg-light-status-vigilancia-container dark:bg-dark-status-vigilancia-container", text: "text-status-vigilancia-text dark:text-dark-on-surface" },
+        "Vilcashuamán": { mm: "18.2", status: "Vigilancia", icon: "visibility", bg: "bg-light-status-vigilancia-container dark:bg-dark-status-vigilancia-container", text: "text-status-vigilancia-text dark:text-dark-on-surface" },
+        "Cangallo": { mm: "15.6", status: "Vigilancia", icon: "visibility", bg: "bg-light-status-vigilancia-container dark:bg-dark-status-vigilancia-container", text: "text-status-vigilancia-text dark:text-dark-on-surface" },
+        "Víctor Fajardo": { mm: "9.4", status: "Normal", icon: "check_circle", bg: "bg-light-status-normal-container dark:bg-dark-status-normal-container", text: "text-status-normal-text dark:text-dark-on-surface" },
+        "Sucre": { mm: "8.1", status: "Normal", icon: "check_circle", bg: "bg-light-status-normal-container dark:bg-dark-status-normal-container", text: "text-status-normal-text dark:text-dark-on-surface" },
+        "Huanca Sancos": { mm: "6.8", status: "Normal", icon: "check_circle", bg: "bg-light-status-normal-container dark:bg-dark-status-normal-container", text: "text-status-normal-text dark:text-dark-on-surface" },
+        "Lucanas": { mm: "4.5", status: "Normal", icon: "check_circle", bg: "bg-light-status-normal-container dark:bg-dark-status-normal-container", text: "text-status-normal-text dark:text-dark-on-surface" },
+        "Parinacochas": { mm: "3.2", status: "Normal", icon: "check_circle", bg: "bg-light-status-normal-container dark:bg-dark-status-normal-container", text: "text-status-normal-text dark:text-dark-on-surface" },
+        "Páucar del Sara Sara": { mm: "2.0", status: "Normal", icon: "check_circle", bg: "bg-light-status-normal-container dark:bg-dark-status-normal-container", text: "text-status-normal-text dark:text-dark-on-surface" }
+      };
+
+      const themeBtn = document.getElementById("theme-toggle-btn");
+      const themeIcon = document.getElementById("theme-icon");
+      if (themeBtn && themeIcon) {
+        themeBtn.addEventListener("click", function () {
+          const isDark = document.documentElement.classList.toggle("dark");
+          themeIcon.textContent = isDark ? "light_mode" : "dark_mode";
+        });
+      }
+
+      const detailName = document.getElementById("detail-name");
+      const detailMm = document.getElementById("detail-mm");
+      const detailChip = document.getElementById("detail-chip");
+      const selectedPill = document.getElementById("selected-province-pill");
+
+      function selectProvince(name) {
+        const info = provincesData[name];
+        if (!info) return;
+        if (detailName) detailName.textContent = name;
+        if (detailMm) detailMm.textContent = "Pronóstico 24 h: " + info.mm + " mm";
+        if (selectedPill) {
+          selectedPill.innerHTML = '<span class="material-symbols-rounded text-[16px] text-light-primary dark:text-dark-primary" aria-hidden="true">my_location</span><span>' + name + ' · ' + info.mm + ' mm</span>';
+        }
+        if (detailChip) {
+          detailChip.className = "inline-flex items-center gap-gutter-xs rounded-full px-gutter-sm py-gutter-xs font-label text-label-md " + info.bg + " " + info.text;
+          detailChip.innerHTML = '<span class="material-symbols-rounded text-[16px]" aria-hidden="true">' + info.icon + '</span><span>' + info.status + '</span>';
+        }
+      }
+
+      document.querySelectorAll(".province-marker").forEach(function (marker) {
+        marker.addEventListener("click", function () {
+          selectProvince(marker.getAttribute("data-province"));
+        });
+      });
+
+      document.querySelectorAll("[data-province-item]").forEach(function (item) {
+        item.addEventListener("click", function () {
+          selectProvince(item.getAttribute("data-province-item"));
+        });
+      });
+
+      const searchInput = document.getElementById("search-input-01");
+      const searchForm = document.getElementById("province-search-form");
+      function filterProvinces(query) {
+        const q = (query || "").trim().toLowerCase();
+        document.querySelectorAll("[data-province-item]").forEach(function (li) {
+          const name = (li.getAttribute("data-province-item") || "").toLowerCase();
+          li.style.display = !q || name.includes(q) ? "" : "none";
+        });
+      }
+      if (searchInput) {
+        searchInput.addEventListener("input", function () {
+          filterProvinces(searchInput.value);
+        });
+      }
+      if (searchForm) {
+        searchForm.addEventListener("submit", function (e) {
+          e.preventDefault();
+          if (searchInput) filterProvinces(searchInput.value);
+        });
+      }
+
+      const refreshBtn = document.getElementById("refresh-btn");
+      const lastUpdatedText = document.getElementById("last-updated-text");
+      if (refreshBtn && lastUpdatedText) {
+        refreshBtn.addEventListener("click", function () {
+          lastUpdatedText.textContent = "Actualizado: 08/12/2026 10:00 (hora de Lima)";
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

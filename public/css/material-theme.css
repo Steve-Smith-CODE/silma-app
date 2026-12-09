@@ -1,0 +1,10 @@
+/* SILMA — Entrada principal del tema Material Design 3 (CSS modular sin Tailwind) */
+@import "./tokens.css";
+@import "./light.css";
+@import "./dark.css";
+@import "./reset.css";
+@import "./typography.css";
+@import "./layouts.css";
+@import "./components.css";
+@import "./pages.css";
+@import "./responsive.css";

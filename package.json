@@ -4,9 +4,11 @@
   "private": true,
   "license": "MIT",
   "type": "module",
-  "description": "Frontend de SILMA (HTML5/CSS3/ES Modules/Leaflet). UI definitiva pendiente de aprobación Stitch.",
+  "description": "Frontend de SILMA (HTML5/CSS3/ES Modules/Leaflet + Material Design 3 convertido desde Google Stitch).",
   "engines": { "node": ">=22" },
   "scripts": {
+    "dev": "node scripts/dev-server.mjs",
+    "dev:fixture": "node scripts/dev-server.mjs --fixture=vigente",
     "test": "node --test tests/unit/*.test.mjs"
   }
 }

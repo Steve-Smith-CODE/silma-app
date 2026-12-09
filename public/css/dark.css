@@ -1,0 +1,45 @@
+/* SILMA — Tema oscuro Material Design 3 (superficies neutras profundas, WCAG 2.2 AA >= 5.68:1) */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --primary: #ADC7FF;
+  --primary-hover: #8AB4F8;
+  --on-primary: #002E68;
+  --primary-container: #004493;
+  --on-primary-container: #D8E2FF;
+  --link: #8AB4F8;
+
+  --secondary: #AFC7FB;
+  --on-secondary: #15305B;
+  --secondary-container: #2E4673;
+  --on-secondary-container: #D8E2FF;
+
+  --background: #10131A;
+  --on-background: #E3E3E8;
+  --surface: #10131A;
+  --surface-lowest: #191C23;
+  --surface-low: #1D2027;
+  --surface-default: #232730;
+  --surface-high: #2B303B;
+  --on-surface: #E3E3E8;
+  --on-surface-variant: #C1C6D6;
+  --outline: #8B909F;
+  --outline-variant: #414754;
+
+  --status-normal-text: #81C995;
+  --status-normal-container: #003914;
+  --status-vigilancia-text: #FDD663;
+  --status-vigilancia-container: #402D00;
+  --status-umbral-alto-text: #F28B82;
+  --status-umbral-alto-container: #690002;
+  --status-sin-datos-text: #BDC1C6;
+  --status-sin-datos-container: #2B3136;
+
+  --info-container: #172E54;
+  --on-info-container: #D8E2FF;
+  --focus-ring: #8AB4F8;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.45);
+  --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.55);
+  --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.65);
+}

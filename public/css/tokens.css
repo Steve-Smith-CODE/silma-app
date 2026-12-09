@@ -1,0 +1,47 @@
+/* SILMA — Tokens base Material Design 3 (extraídos de Stitch DESIGN.md, ADR 0031) */
+:root {
+  /* Colores de relleno cartográfico / estado */
+  --silma-status-normal-fill: #34A853;
+  --silma-status-vigilancia-fill: #FBBC04;
+  --silma-status-umbral-alto-fill: #EA4335;
+  --silma-status-sin-datos-fill: #9AA0A6;
+
+  /* Tipografía */
+  --silma-font-sans: "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --silma-font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  /* Escala de radios M3 */
+  --radius-sm: 4px;
+  --radius-default: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* Espaciado (múltiplos de 4/8 px) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  /* Dimensiones de shell */
+  --topbar-height: 64px;
+  --rail-width: 88px;
+  --bottom-nav-height: 68px;
+  --touch-min: 48px;
+
+  /* Movimiento M3 */
+  --motion-fast: 120ms ease-out;
+  --motion-enter: 220ms cubic-bezier(0.2, 0, 0, 1);
+  --motion-exit: 150ms cubic-bezier(0.3, 0, 1, 1);
+
+  /* Elevación suave (sin glassmorphism) */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.10), 0 1px 3px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 24px rgba(0, 0, 0, 0.14);
+}
