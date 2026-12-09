@@ -9,6 +9,6 @@
   "scripts": {
     "dev": "node scripts/dev-server.mjs",
     "dev:fixture": "node scripts/dev-server.mjs --fixture=vigente",
-    "test": "node --test tests/unit/*.test.mjs"
+    "test": "node --test tests/unit/*.test.mjs tests/integration/*.test.mjs"
   }
 }
