@@ -4,5 +4,11 @@ playwright-report/
 .wrangler/
 .env
 .env.*
+.dev.vars
+.dev.vars.*
+*.pem
+*.key
+*.p12
+*.pfx
 design/stitch/exports/private/
 .DS_Store
