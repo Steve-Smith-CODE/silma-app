@@ -1,4 +1,4 @@
-// Punto de entrada modular de silma-app (HTML5/CSS3/ES Modules + Leaflet).
+﻿// Punto de entrada modular de silma-app (HTML5/CSS3/ES Modules + Leaflet).
 // Consume exclusivamente la API REST centralizada; nunca consulta Open-Meteo ni recalcula umbrales.
 
 import { REFRESH_CONFIG, resolveApiBaseUrl } from './config.js';
@@ -438,7 +438,7 @@ function initDetalleProvincia(id) {
       shell.updateTimestamp(meta);
       shell.renderFreshness(meta);
       if (crumb) crumb.textContent = p.name;
-      document.title = `SILMA — ${p.name} | Detalle provincial`;
+      document.title = 'SILMA';
 
       const yMm = v2Prov?.climatology?.p90_wet_mm ?? p.thresholds?.yellow_mm ?? null;
       const rMm = v2Prov?.climatology?.p95_wet_mm ?? p.thresholds?.red_mm ?? null;
