@@ -8,12 +8,17 @@ import { createMapController } from './modules/map-controller.js';
 import { mountShell } from './components/shell.js';
 import {
   buildEmptyState,
+  buildEnsoPill,
+  buildHourly24hCard,
+  buildHydroClimateCard,
   buildIcon,
   buildKpiCards,
   buildKpiSkeletons,
+  buildMultipointCard,
   buildProvinceDrawerContent,
   buildProvincesTable,
   buildStatusChip,
+  buildTimeline14dCard,
   buildWeatherHero,
 } from './components/ui.js';
 import { createEl, replaceChildrenSafe } from './utils/dom.js';
@@ -64,6 +69,16 @@ function handleApiFailure(err, retryFn) {
   });
 }
 
+let cachedPolygonsPromise = null;
+function loadAyacuchoPolygons() {
+  if (!cachedPolygonsPromise) {
+    cachedPolygonsPromise = fetch('assets/geojson/ayacucho-provincias.geojson')
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null);
+  }
+  return cachedPolygonsPromise;
+}
+
 // ──────────────────── S01: Inicio / Dashboard ────────────────────
 function initInicio() {
   const heroHost = document.getElementById('weather-hero-host');
@@ -99,25 +114,34 @@ function initInicio() {
 
   async function load() {
     try {
-      const geo = await apiClient.getMapa();
+      const [geo, v2, polygons] = await Promise.all([
+        apiClient.getMapa(),
+        apiClient.getAnalisisV2().catch(() => null),
+        loadAyacuchoPolygons(),
+      ]);
       shell.clearSnackbar();
       shell.updateTimestamp(geo.metadata);
       shell.renderFreshness(geo.metadata);
 
       const provinces = geo.features.map((f) => f.properties);
       const summary = summarizeProvinces(provinces, geo.metadata);
-      if (heroHost) replaceChildrenSafe(heroHost, [buildWeatherHero(summary, geo.metadata)]);
+      if (heroHost) replaceChildrenSafe(heroHost, [buildWeatherHero(summary, geo.metadata, v2)]);
       replaceChildrenSafe(kpiGrid, buildKpiCards(summary, geo.metadata));
 
       mapCtrl?.update(geo);
+      if (polygons) mapCtrl?.setPolygons(polygons);
 
       const ranked = filterAndSortProvinces(provinces, { sortBy: 'precipitation_desc' });
-      const rows = ranked.map((p) =>
-        createEl('li', {}, [
+      const rows = ranked.map((p) => {
+        const mp = v2?.provinces?.[p.id]?.multipoint;
+        const subtitle = mp
+          ? `${p.capital ?? 'Capital'} · 3 pts: ${mp.min_mm}–${mp.max_mm} mm`
+          : (p.capital ?? 'Capital por validar');
+        return createEl('li', {}, [
           createEl('a', { className: 'ranking-row', href: `provincias.html?id=${encodeURIComponent(p.id)}` }, [
             createEl('span', { className: 'ranking-name' }, [
               createEl('strong', { className: 't-title-md' }, [p.name]),
-              createEl('span', { className: 't-body-sm text-muted' }, [p.capital ?? 'Capital por validar']),
+              createEl('span', { className: 't-body-sm text-muted tabular-nums' }, [subtitle]),
             ]),
             createEl('span', { className: 'ranking-metric' }, [
               createEl('span', { className: 't-title-md tabular-nums' }, [
@@ -126,8 +150,8 @@ function initInicio() {
               buildStatusChip(p.level, p.level_label),
             ]),
           ]),
-        ]),
-      );
+        ]);
+      });
       replaceChildrenSafe(rankingList, rows);
     } catch (err) {
       handleApiFailure(err, load);
@@ -153,6 +177,7 @@ function initMapa() {
 
   const selectedLevels = new Set();
   let lastGeo = null;
+  let lastV2 = null;
   let tableMode = false;
 
   const copyCoords = async (coords, name) => {
@@ -170,7 +195,13 @@ function initMapa() {
           leaflet: globalThis.L,
           container: mapEl,
           onSelectProvince: (p) => {
-            replaceChildrenSafe(detailPanel, buildProvinceDrawerContent(p, lastGeo?.metadata, { onCopyCoords: copyCoords }));
+            replaceChildrenSafe(
+              detailPanel,
+              buildProvinceDrawerContent(p, lastGeo?.metadata, {
+                onCopyCoords: copyCoords,
+                v2Prov: lastV2?.provinces?.[p.id] ?? null,
+              }),
+            );
           },
           onTileError: () => {
             if (tileWarning) {
@@ -228,13 +259,28 @@ function initMapa() {
 
   async function load() {
     try {
-      lastGeo = await apiClient.getMapa();
+      const [geo, v2, polygons] = await Promise.all([
+        apiClient.getMapa(),
+        apiClient.getAnalisisV2().catch(() => null),
+        loadAyacuchoPolygons(),
+      ]);
+      lastGeo = geo;
+      lastV2 = v2;
       shell.clearSnackbar();
       shell.updateTimestamp(lastGeo.metadata);
       shell.renderFreshness(lastGeo.metadata);
       applyFilters();
+      if (polygons) mapCtrl?.setPolygons(polygons);
       const first = lastGeo.features[0]?.properties;
-      if (first) replaceChildrenSafe(detailPanel, buildProvinceDrawerContent(first, lastGeo.metadata, { onCopyCoords: copyCoords }));
+      if (first) {
+        replaceChildrenSafe(
+          detailPanel,
+          buildProvinceDrawerContent(first, lastGeo.metadata, {
+            onCopyCoords: copyCoords,
+            v2Prov: lastV2?.provinces?.[first.id] ?? null,
+          }),
+        );
+      }
     } catch (err) {
       handleApiFailure(err, load);
     }
@@ -379,22 +425,33 @@ function initDetalleProvincia(id) {
 
   async function load() {
     try {
-      const res = await apiClient.getProvincia(id);
+      const [res, v2, polygons] = await Promise.all([
+        apiClient.getProvincia(id),
+        apiClient.getAnalisisV2().catch(() => null),
+        loadAyacuchoPolygons(),
+      ]);
       const p = res.province;
       const meta = res.metadata;
       const snap = meta.snapshot;
+      const v2Prov = v2?.provinces?.[p.id] ?? null;
       shell.clearSnackbar();
       shell.updateTimestamp(meta);
       shell.renderFreshness(meta);
       if (crumb) crumb.textContent = p.name;
       document.title = `SILMA — ${p.name} | Detalle provincial`;
 
-      const pct = Number.isFinite(p.precipitation_mm) ? Math.min(100, (p.precipitation_mm / 25) * 100) : null;
-      const meterNodes = [
-        createEl('div', { className: 'threshold-seg-normal' }),
-        createEl('div', { className: 'threshold-seg-vigilancia' }),
-        createEl('div', { className: 'threshold-seg-alto' }),
-      ];
+      const yMm = v2Prov?.climatology?.p90_wet_mm ?? p.thresholds?.yellow_mm ?? 7.5;
+      const rMm = v2Prov?.climatology?.p95_wet_mm ?? p.thresholds?.red_mm ?? 15;
+      const scaleMax = Math.max(25, Math.ceil(rMm * 1.6));
+      const pct = Number.isFinite(p.precipitation_mm) ? Math.min(100, (p.precipitation_mm / scaleMax) * 100) : null;
+      const segNormal = createEl('div', { className: 'threshold-seg-normal' });
+      segNormal.style.width = `${((yMm / scaleMax) * 100).toFixed(1)}%`;
+      const segVig = createEl('div', { className: 'threshold-seg-vigilancia' });
+      segVig.style.width = `${(((rMm - yMm) / scaleMax) * 100).toFixed(1)}%`;
+      const segAlto = createEl('div', { className: 'threshold-seg-alto' });
+      segAlto.style.width = `${(((scaleMax - rMm) / scaleMax) * 100).toFixed(1)}%`;
+
+      const meterNodes = [segNormal, segVig, segAlto];
       if (pct !== null) {
         const marker = createEl('div', { className: 'threshold-marker', title: `${p.precipitation_mm} mm` });
         marker.style.left = `${pct}%`;
@@ -403,12 +460,28 @@ function initDetalleProvincia(id) {
 
       const miniMapEl = createEl('div', { className: 'mini-map', id: 'province-mini-map' });
 
+      const heroPills = [
+        createEl('span', { className: 'meta-pill tabular-nums' }, [
+          buildIcon('calendar_today'),
+          `Pronóstico: ${formatForecastDate(snap?.forecast_date)}`,
+        ]),
+        createEl('span', { className: 'meta-pill tabular-nums' }, [`P90: ${yMm} mm · P95: ${rMm} mm`]),
+      ];
+      if (v2Prov) {
+        heroPills.push(
+          createEl('span', { className: 'meta-pill tabular-nums' }, [`Previo 72 h: ${v2Prov.antecedent_72h_mm} mm`]),
+        );
+      }
+      const ensoPill = buildEnsoPill(v2?.enso);
+      if (ensoPill) heroPills.push(ensoPill);
+
       const hero = createEl('section', { className: 'card detail-hero mt-3' }, [
         createEl('div', {}, [
           createEl('h1', { className: 't-headline-lg' }, [p.name]),
           createEl('p', { className: 't-body-md text-muted' }, [
-            `Capital: ${p.capital ?? 'Por validar'} · UBIGEO: ${p.ubigeo ?? 'Por validar'}`,
+            `Capital: ${p.capital ?? 'Por validar'} · UBIGEO: ${p.ubigeo ?? 'Por validar'} · Vigencia: ${getFreshnessBanner(meta).label}`,
           ]),
+          createEl('div', { className: 'weather-hero-meta' }, heroPills),
         ]),
         createEl('div', { className: 'ranking-metric' }, [
           createEl('span', { className: 't-display tabular-nums' }, [formatPrecipitation(p.precipitation_mm, p.unit)]),
@@ -416,17 +489,30 @@ function initDetalleProvincia(id) {
         ]),
       ]);
 
-      const forecastCard = createEl('article', { className: 'card' }, [
-        createEl('h2', { className: 't-title-lg' }, ['Pronóstico diario']),
-        createEl('dl', { className: 'kv-list mt-3' }, [
-          createEl('dt', {}, ['Valor']),
-          createEl('dd', { className: 'tabular-nums' }, [formatPrecipitation(p.precipitation_mm, p.unit)]),
+      const thresholdTitle =
+        snap?.thresholds_validated || v2Prov?.climatology
+          ? 'Umbrales científicos calibrados (ERA5-Land 1991–2020)'
+          : 'Umbrales aplicados (demostración v0.1)';
+
+      const thresholdCard = createEl('article', { className: 'card' }, [
+        createEl('h2', { className: 't-title-lg' }, [thresholdTitle]),
+        createEl('p', { className: 't-body-sm text-muted mt-3' }, [
+          `Normal < ${yMm} mm · Vigilancia (P90) ≥ ${yMm} mm · Umbral alto (P95) ≥ ${rMm} mm calculados sobre 30 años de días húmedos (≥ 1 mm) en ${p.name}.`,
+        ]),
+        createEl(
+          'div',
+          { className: 'threshold-meter', role: 'img', 'aria-label': `Barra de umbrales de 0 a ${scaleMax} mm` },
+          meterNodes,
+        ),
+        createEl('div', { className: 'threshold-scale tabular-nums' }, [
+          createEl('span', {}, ['0 mm']),
+          createEl('span', {}, [`P90: ${yMm} mm`]),
+          createEl('span', {}, [`P95: ${rMm} mm`]),
+          createEl('span', {}, [`${scaleMax}+ mm`]),
+        ]),
+        createEl('dl', { className: 'kv-list mt-4' }, [
           createEl('dt', {}, ['Tipo de dato']),
-          createEl('dd', {}, ['Pronóstico numérico (no observación)']),
-          createEl('dt', {}, ['Periodo']),
-          createEl('dd', {}, ['Acumulado diario (24 h)']),
-          createEl('dt', {}, ['Fecha de pronóstico']),
-          createEl('dd', { className: 'tabular-nums' }, [formatForecastDate(snap?.forecast_date)]),
+          createEl('dd', {}, ['Pronóstico numérico + reanálisis ERA5']),
           createEl('dt', {}, ['Generación']),
           createEl('dd', { className: 'tabular-nums' }, [formatLimaDateTime(snap?.generated_at)]),
           createEl('dt', {}, ['Vigencia']),
@@ -434,77 +520,79 @@ function initDetalleProvincia(id) {
         ]),
       ]);
 
-      const thresholdCard = createEl('article', { className: 'card' }, [
-        createEl('h2', { className: 't-title-lg' }, ['Umbrales aplicados (demostración v0.1)']),
-        createEl('p', { className: 't-body-sm text-muted mt-3' }, [
-          `Normal < ${p.thresholds?.yellow_mm ?? 7.5} mm · Vigilancia ≥ ${p.thresholds?.yellow_mm ?? 7.5} mm · Umbral alto ≥ ${p.thresholds?.red_mm ?? 15} mm (no atribuidos a SENAMHI).`,
-        ]),
-        createEl('div', { className: 'threshold-meter', role: 'img', 'aria-label': 'Barra de umbrales de 0 a 25 mm' }, meterNodes),
-        createEl('div', { className: 'threshold-scale tabular-nums' }, [
-          createEl('span', {}, ['0 mm']),
-          createEl('span', {}, ['7.5 mm']),
-          createEl('span', {}, ['15 mm']),
-          createEl('span', {}, ['25+ mm']),
-        ]),
-      ]);
+      const multipointCard =
+        buildMultipointCard(v2Prov) ??
+        createEl('article', { className: 'card' }, [
+          createEl('h2', { className: 't-title-lg' }, ['Pronóstico diario']),
+          createEl('dl', { className: 'kv-list mt-3' }, [
+            createEl('dt', {}, ['Valor']),
+            createEl('dd', { className: 'tabular-nums' }, [formatPrecipitation(p.precipitation_mm, p.unit)]),
+            createEl('dt', {}, ['Periodo']),
+            createEl('dd', {}, ['Acumulado diario (24 h)']),
+          ]),
+        ]);
 
       const locationCard = createEl('article', { className: 'card' }, [
-        createEl('h2', { className: 't-title-lg' }, ['Ubicación y celda del modelo']),
+        createEl('h2', { className: 't-title-lg' }, ['Polígono provincial y estaciones muestreadas']),
         createEl('p', { className: 't-body-sm text-muted mt-3 tabular-nums' }, [
-          `Punto representativo: ${p.point.lat.toFixed(4)}, ${p.point.lon.toFixed(4)} · Distancia a celda Open-Meteo: ${p.grid ? formatDistanceKm(p.grid.distance_km) : MISSING_VALUE}`,
+          `Capital: ${p.point.lat.toFixed(4)}, ${p.point.lon.toFixed(4)} · Celda grilla: ${p.grid ? formatDistanceKm(p.grid.distance_km) : MISSING_VALUE} · Límite MINAM/INEI`,
         ]),
         createEl('div', { className: 'mt-3' }, [miniMapEl]),
       ]);
 
-      const limitsCard = createEl('article', { className: 'card' }, [
-        createEl('h2', { className: 't-title-lg' }, ['Fuente y limitaciones']),
-        createEl('ul', { className: 't-body-md' }, [
-          createEl('li', {}, [`Fuente: ${snap?.source?.provider ?? 'Open-Meteo'} (${snap?.source?.license ?? 'CC BY 4.0'}).`]),
-          createEl('li', {}, ['Carácter referencial: no es alerta temprana oficial ni sustituye a SENAMHI, INDECI o CENEPRED.']),
-          createEl('li', {}, ['Un único punto y su celda de grilla no representan toda la provincia andina.']),
-          createEl('li', {}, ['No se muestran gráficos históricos simulados en el MVP.']),
-        ]),
-      ]);
+      const hydroCard = buildHydroClimateCard(p, meta, v2Prov, v2?.enso);
+      const hourlyCard = buildHourly24hCard(v2Prov?.hourly_24h);
+      const timelineCard = buildTimeline14dCard(v2Prov);
 
-      replaceChildrenSafe(content, [
-        hero,
-        createEl('div', { className: 'detail-grid mt-4' }, [forecastCard, thresholdCard, locationCard, limitsCard]),
-      ]);
+      const blocks = [hero];
+      if (hourlyCard) blocks.push(hourlyCard);
+      if (timelineCard) blocks.push(timelineCard);
+      blocks.push(createEl('div', { className: 'detail-grid mt-4' }, [multipointCard, locationCard, thresholdCard, hydroCard]));
+      replaceChildrenSafe(content, blocks);
 
       if (globalThis.L) {
         miniMapCtrl?.destroy();
         const L = globalThis.L;
-        const mini = L.map(miniMapEl, { center: [p.point.lat, p.point.lon], zoom: 11 });
+        const mini = L.map(miniMapEl, { center: [p.point.lat, p.point.lon], zoom: 9 });
         L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
           attribution: '© OpenStreetMap contributors',
           maxZoom: 15,
         }).addTo(mini);
-        L.circleMarker([p.point.lat, p.point.lon], {
-          radius: 9,
-          fillColor: '#1A73E8',
-          color: '#FFFFFF',
-          weight: 2.5,
-          fillOpacity: 1,
-        })
-          .bindTooltip(`${p.name} (${p.capital ?? 'capital'})`, { direction: 'top' })
-          .addTo(mini);
-        if (p.grid && Number.isFinite(p.grid.lat) && Number.isFinite(p.grid.lon)) {
-          L.circleMarker([p.grid.lat, p.grid.lon], {
-            radius: 7,
-            fillColor: '#5F6368',
+
+        const provPoly = polygons?.features?.find((f) => f?.properties?.id === p.id);
+        if (provPoly && typeof L.geoJSON === 'function') {
+          const polyLayer = L.geoJSON(provPoly, {
+            style: { color: '#1A73E8', weight: 2, fillColor: '#1A73E8', fillOpacity: 0.14 },
+          }).addTo(mini);
+          if (typeof polyLayer.getBounds === 'function') {
+            mini.fitBounds(polyLayer.getBounds(), { padding: [16, 16] });
+          }
+        }
+
+        const stations = v2Prov?.multipoint?.stations;
+        if (Array.isArray(stations) && stations.length > 0) {
+          const roleColors = { capital: '#1A73E8', zona_alta: '#7B1FA2', valle: '#137333', selva_vraem: '#00796B' };
+          for (const st of stations) {
+            L.circleMarker([st.lat, st.lon], {
+              radius: st.role === 'capital' ? 9 : 7.5,
+              fillColor: roleColors[st.role] ?? '#1A73E8',
+              color: '#FFFFFF',
+              weight: 2.5,
+              fillOpacity: 1,
+            })
+              .bindTooltip(`${st.label} (${st.elevation_m} m): ${st.today_mm} mm`, { direction: 'top' })
+              .addTo(mini);
+          }
+        } else {
+          L.circleMarker([p.point.lat, p.point.lon], {
+            radius: 9,
+            fillColor: '#1A73E8',
             color: '#FFFFFF',
-            weight: 2,
-            fillOpacity: 0.9,
+            weight: 2.5,
+            fillOpacity: 1,
           })
-            .bindTooltip(`Celda Open-Meteo (${formatDistanceKm(p.grid.distance_km)})`, { direction: 'top' })
+            .bindTooltip(`${p.name} (${p.capital ?? 'capital'})`, { direction: 'top' })
             .addTo(mini);
-          L.polyline(
-            [
-              [p.point.lat, p.point.lon],
-              [p.grid.lat, p.grid.lon],
-            ],
-            { color: '#1A73E8', weight: 2, dashArray: '6 6', opacity: 0.8 },
-          ).addTo(mini);
         }
         miniMapCtrl = { destroy: () => mini.remove() };
       }
@@ -541,9 +629,9 @@ function initAlertas() {
         replaceChildrenSafe(container, [
           buildEmptyState({
             iconName: 'check_circle',
-            title: 'Ninguna provincia supera los umbrales de demostración',
+            title: 'Ninguna provincia supera sus percentiles climatológicos P90/P95',
             message:
-              'En el pronóstico vigente no hay provincias en nivel de Vigilancia (≥ 7.5 mm) ni Umbral alto (≥ 15 mm).',
+              'En el pronóstico vigente no hay provincias en nivel de Vigilancia (P90 ERA5 1991–2020) ni Umbral alto (P95).',
             actionHref: 'mapa.html',
             actionLabel: 'Explorar el mapa',
           }),
@@ -650,18 +738,20 @@ function initReportes() {
       const maxVal = Math.max(25, ...sorted.map((p) => (Number.isFinite(p.precipitation_mm) ? p.precipitation_mm : 0)));
 
       const bars = sorted.map((p) => {
+        const yMm = p.thresholds?.yellow_mm ?? 7.5;
+        const rMm = p.thresholds?.red_mm ?? 15.0;
         const pct = Number.isFinite(p.precipitation_mm) ? (p.precipitation_mm / maxVal) * 100 : 0;
         const fill = createEl('div', { className: 'bar-fill', dataset: { level: p.level } });
         fill.style.width = `${pct.toFixed(1)}%`;
 
-        const ref75 = createEl('span', { className: 'bar-ref-line', title: 'Umbral Vigilancia 7.5 mm' });
-        ref75.style.left = `${((7.5 / maxVal) * 100).toFixed(1)}%`;
-        const ref15 = createEl('span', { className: 'bar-ref-line', title: 'Umbral Alto 15 mm' });
-        ref15.style.left = `${((15 / maxVal) * 100).toFixed(1)}%`;
+        const refP90 = createEl('span', { className: 'bar-ref-line', title: `P90 Vigilancia ${yMm} mm` });
+        refP90.style.left = `${((yMm / maxVal) * 100).toFixed(1)}%`;
+        const refP95 = createEl('span', { className: 'bar-ref-line', title: `P95 Umbral alto ${rMm} mm` });
+        refP95.style.left = `${((rMm / maxVal) * 100).toFixed(1)}%`;
 
         return createEl('div', { className: 'bar-row' }, [
           createEl('a', { href: `provincias.html?id=${encodeURIComponent(p.id)}` }, [p.name]),
-          createEl('div', { className: 'bar-track' }, [fill, ref75, ref15]),
+          createEl('div', { className: 'bar-track' }, [fill, refP90, refP95]),
           createEl('span', { className: 'tabular-nums' }, [formatPrecipitation(p.precipitation_mm, p.unit)]),
         ]);
       });

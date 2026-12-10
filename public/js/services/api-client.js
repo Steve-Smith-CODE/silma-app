@@ -82,10 +82,11 @@ export function createApiClient({
   const cache = new Map(); // path -> { etag, data }
   const inflight = new Map(); // path -> Promise
 
-  async function request(path, validate, { signal } = {}) {
+  async function request(path, validate, { signal, timeoutMs: reqTimeoutMs } = {}) {
     if (inflight.has(path)) return inflight.get(path);
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(new ApiError('Tiempo de espera agotado', { code: 'timeout' })), timeoutMs);
+    const effTimeout = reqTimeoutMs ?? timeoutMs;
+    const timer = setTimeout(() => ctrl.abort(new ApiError('Tiempo de espera agotado', { code: 'timeout' })), effTimeout);
     const onAbort = () => ctrl.abort(signal.reason);
     signal?.addEventListener('abort', onAbort, { once: true });
 
@@ -141,6 +142,7 @@ export function createApiClient({
     getAlertas: (o) => request('/api/v1/alertas', validators.alertas, o),
     getUmbrales: (o) => request('/api/v1/umbrales', validators.any, o),
     getTransparencia: (o) => request('/transparencia', validators.any, o),
+    getAnalisisV2: (o) => request('/api/v2/analisis', validators.any, { timeoutMs: 20_000, ...o }),
     _cache: cache,
   };
 }

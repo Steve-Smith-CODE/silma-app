@@ -1,6 +1,12 @@
 # Changelog
 Formato: Keep a Changelog · SemVer. Sin tags hasta verificación.
 
+## [2.0.0] - 2026-12-09
+### Added
+- Polígonos provinciales oficiales de Ayacucho (`public/assets/geojson/ayacucho-provincias.geojson`, MINAM/INEI) con capa coroplética interactiva en Leaflet (`map-controller.js`).
+- Integración de `GET /api/v2/analisis`: curva horaria 24 h estilo Google Weather, serie temporal real de 14 días (7 pasados + 7 pronóstico) con referencias P90/P95, tarjeta multipunto de 3 pisos altitudinales y contexto hidrológico (72 h, ERA5 1991–2020, NOAA CPC ONI ENSO y enlaces oficiales a SENAMHI/INDECI/CENEPRED).
+- Ampliación de pruebas (`31/31` PASS) cubriendo `/api/v2/analisis`, GeoJSON provincial y `setPolygons`.
+
 ## [Unreleased]
 ### Added
 - Estructura inicial, prompt Stitch, tokens provisionales y cliente REST (sesión 2026-12-08).

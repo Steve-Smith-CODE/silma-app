@@ -38,7 +38,7 @@
         <div id="referential-banner" class="banner banner-info" role="note">
           <span class="material-symbols-rounded" aria-hidden="true">info</span>
           <div class="banner-body">
-            <strong>Información referencial basada en pronóstico numérico.</strong> No es alerta temprana oficial ni sustituye a SENAMHI, INDECI o CENEPRED. Un punto no representa toda la provincia.
+            <strong>Monitoreo científico abierto (SILMA v2.0):</strong> 33 puntos multipunto, polígonos MINAM/INEI, serie real de 14 días, percentiles ERA5 1991–2020 (P90/P95) e índice ENSO de NOAA. Complementa el análisis local; no sustituye a SENAMHI, INDECI ni CENEPRED.
           </div>
         </div>
 
@@ -62,9 +62,9 @@
             <div id="dashboard-map" class="map-canvas" role="region" aria-label="Mapa interactivo de precipitación en Ayacucho"></div>
             <div id="dashboard-map-fallback" class="empty-state" hidden></div>
             <div class="map-legend" aria-label="Leyenda de estados">
-              <span class="legend-item"><span class="dot dot-normal" aria-hidden="true"></span>Normal (&lt; 7.5 mm)</span>
-              <span class="legend-item"><span class="dot dot-vigilancia" aria-hidden="true"></span>Vigilancia (7.5–14.9 mm)</span>
-              <span class="legend-item"><span class="dot dot-umbral_alto" aria-hidden="true"></span>Umbral alto (≥ 15 mm)</span>
+              <span class="legend-item"><span class="dot dot-normal" aria-hidden="true"></span>Normal (&lt; P90 ERA5)</span>
+              <span class="legend-item"><span class="dot dot-vigilancia" aria-hidden="true"></span>Vigilancia (≥ P90)</span>
+              <span class="legend-item"><span class="dot dot-umbral_alto" aria-hidden="true"></span>Umbral alto (≥ P95)</span>
               <span class="legend-item"><span class="dot dot-sin_datos" aria-hidden="true"></span>Sin datos / caducado</span>
             </div>
           </article>

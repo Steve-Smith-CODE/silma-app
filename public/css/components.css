@@ -605,3 +605,319 @@
   font-size: 0.875rem;
   cursor: pointer;
 }
+
+/* ──────────────────── SILMA v2.0: ENSO, Curva horaria 24h, 14 días, Multipunto ──────────────────── */
+
+.meta-pill-enso {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+}
+
+.meta-pill-enso[data-phase="El Niño"] {
+  background: var(--status-vigilancia-container);
+  color: var(--status-vigilancia-text);
+}
+
+.meta-pill-enso[data-phase="La Niña"] {
+  background: var(--info-container);
+  color: var(--on-info-container);
+}
+
+/* Curva horaria 24 h estilo Google Weather */
+.hourly-strip {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(58px, 1fr);
+  gap: var(--space-2);
+  overflow-x: auto;
+  padding: var(--space-3) var(--space-1) var(--space-2);
+  scrollbar-width: thin;
+}
+
+.hourly-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: var(--space-2) var(--space-1);
+  border-radius: var(--radius-md);
+  background: var(--surface-low);
+  border: 1px solid var(--outline-variant);
+}
+
+.hourly-mm {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--on-surface);
+  font-variant-numeric: tabular-nums;
+}
+
+.hourly-bar-wrap {
+  width: 14px;
+  height: 54px;
+  border-radius: var(--radius-full);
+  background: var(--surface-high);
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.hourly-bar {
+  width: 100%;
+  border-radius: var(--radius-full);
+  background: var(--primary);
+  min-height: 2px;
+}
+
+.hourly-prob {
+  font-size: 0.7rem;
+  color: var(--primary);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.hourly-time {
+  font-size: 0.7rem;
+  color: var(--on-surface-variant);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Serie real 14 días (7 pasados + hoy + 6 pronóstico) */
+.timeline-chart {
+  position: relative;
+  padding-top: var(--space-3);
+}
+
+.timeline-bars {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  gap: 6px;
+  height: 170px;
+  align-items: end;
+  padding: var(--space-2) 0 0;
+  border-bottom: 1px solid var(--outline-variant);
+}
+
+.timeline-ref-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1.5px dashed var(--silma-status-vigilancia-fill);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.timeline-ref-line[data-ref="p95"] {
+  border-top-color: var(--silma-status-umbral-alto-fill);
+}
+
+.timeline-ref-tag {
+  position: absolute;
+  right: 4px;
+  top: -16px;
+  font-size: 0.68rem;
+  font-weight: 500;
+  padding: 1px 6px;
+  border-radius: var(--radius-full);
+  background: var(--surface-lowest);
+  color: var(--on-surface-variant);
+  border: 1px solid var(--outline-variant);
+}
+
+.timeline-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  justify-content: flex-end;
+  gap: 4px;
+  z-index: 1;
+}
+
+.timeline-val {
+  font-size: 0.68rem;
+  color: var(--on-surface-variant);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.timeline-bar {
+  width: 100%;
+  max-width: 28px;
+  min-height: 3px;
+  border-radius: 6px 6px 2px 2px;
+  background: var(--primary);
+  transition: opacity var(--motion-fast);
+}
+
+.timeline-bar[data-kind="past"] {
+  background: var(--outline);
+  opacity: 0.72;
+}
+
+.timeline-bar[data-kind="today"] {
+  background: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary-container);
+}
+
+.timeline-bar[data-kind="forecast"] {
+  background: var(--silma-status-normal-fill);
+  opacity: 0.85;
+}
+
+.timeline-bar[data-alert="vigilancia"] {
+  background: var(--silma-status-vigilancia-fill);
+  opacity: 1;
+}
+
+.timeline-bar[data-alert="umbral_alto"] {
+  background: var(--silma-status-umbral-alto-fill);
+  opacity: 1;
+}
+
+.timeline-dates {
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.timeline-date {
+  text-align: center;
+  font-size: 0.68rem;
+  color: var(--on-surface-variant);
+  font-variant-numeric: tabular-nums;
+}
+
+.timeline-date[data-today="true"] {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.timeline-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  font-size: 0.8125rem;
+  color: var(--on-surface-variant);
+}
+
+.timeline-legend-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+
+.swatch-past { background: var(--outline); opacity: 0.75; }
+.swatch-today { background: var(--primary); }
+.swatch-forecast { background: var(--silma-status-normal-fill); }
+
+/* Muestreo multipunto y contexto hidrológico */
+.multipoint-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.stat-tile {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--surface-low);
+  border: 1px solid var(--outline-variant);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stat-tile-label {
+  font-size: 0.75rem;
+  color: var(--on-surface-variant);
+}
+
+.stat-tile-val {
+  font-size: 1.15rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.station-list {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.station-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-lowest);
+  font-size: 0.875rem;
+}
+
+.station-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.station-role {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--primary);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.saturation-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.saturation-pill[data-sat="baja"] {
+  background: var(--status-normal-container);
+  color: var(--status-normal-text);
+}
+
+.saturation-pill[data-sat="moderada"] {
+  background: var(--status-vigilancia-container);
+  color: var(--status-vigilancia-text);
+}
+
+.saturation-pill[data-sat="alta"] {
+  background: var(--status-umbral-alto-container);
+  color: var(--status-umbral-alto-text);
+}
+
+.official-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}

@@ -81,6 +81,23 @@ test('dev-server modo vigente: páginas HTML5, cabeceras de seguridad, REST, ETa
     const ready = await fetch(base + '/ready');
     assert.equal((await ready.json()).ready, true);
 
+    // 4b. API v2.0 (/api/v2/analisis) + polígonos provinciales GeoJSON
+    const v2Res = await fetch(base + '/api/v2/analisis');
+    assert.equal(v2Res.status, 200);
+    const v2 = await v2Res.json();
+    assert.equal(v2.schema_version, '2.0.0');
+    assert.equal(Object.keys(v2.provinces).length, 11);
+    assert.equal(v2.provinces.huamanga.daily_14d.length, 14);
+    assert.equal(v2.provinces.huamanga.hourly_24h.length, 24);
+    assert.equal(v2.provinces.huamanga.multipoint.stations.length, 3);
+    assert.ok(v2.enso && typeof v2.enso.phase === 'string');
+
+    const polyRes = await fetch(base + '/assets/geojson/ayacucho-provincias.geojson');
+    assert.equal(polyRes.status, 200);
+    const polyGeo = await polyRes.json();
+    assert.equal(polyGeo.type, 'FeatureCollection');
+    assert.equal(polyGeo.features.length, 11);
+
     // 5. Método no permitido -> 405 y provincia desconocida -> 404
     const postRes = await fetch(base + '/api/v1/mapa', { method: 'POST' });
     assert.equal(postRes.status, 405);

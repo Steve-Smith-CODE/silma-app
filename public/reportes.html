@@ -24,7 +24,7 @@
         <div class="page-header">
           <div class="page-header-copy">
             <h1 class="t-headline-lg">Reporte diario del pronóstico</h1>
-            <p class="t-body-md text-muted">Resumen regional, distribución diaria por provincia y comparación entre 2 y 11 provincias. Sin series históricas simuladas.</p>
+            <p class="t-body-md text-muted">Resumen regional, distribución diaria contrastada con percentiles ERA5 1991–2020 (P90/P95) y comparación entre 2 y 11 provincias.</p>
           </div>
           <div class="filter-bar no-print">
             <button type="button" class="btn btn-outlined" id="btn-print-report">
@@ -46,7 +46,7 @@
           <div class="card-header">
             <div>
               <h2 class="t-title-lg" id="chart-title">Precipitación pronosticada por provincia (mm / 24 h)</h2>
-              <p class="t-body-sm text-muted">Líneas de referencia en 7.5 mm (Vigilancia) y 15.0 mm (Umbral alto — demostración v0.1).</p>
+              <p class="t-body-sm text-muted">Líneas de referencia por provincia calibradas en P90 (Vigilancia) y P95 (Umbral alto) de ERA5-Land 1991–2020.</p>
             </div>
           </div>
           <div id="report-bar-chart" class="bar-chart"></div>

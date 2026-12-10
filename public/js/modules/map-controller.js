@@ -37,18 +37,76 @@ export function createMapController({
   tileLayer.addTo(map);
 
   const markersLayer = leaflet.layerGroup().addTo(map);
+  let polygonsLayer = null;
+  let polygonsGeoJson = null;
   let lastFeatures = [];
   let activeLevels = null;
   let renderedCount = 0;
 
+  function renderPolygons(visibleById) {
+    if (!polygonsGeoJson || typeof leaflet.geoJSON !== 'function') return;
+    if (!polygonsLayer) {
+      polygonsLayer = leaflet.layerGroup().addTo(map);
+    }
+    polygonsLayer.clearLayers();
+    const layer = leaflet.geoJSON(polygonsGeoJson, {
+      style(feature) {
+        const id = feature?.properties?.id;
+        const props = visibleById.get(id);
+        if (!props) {
+          return {
+            color: '#9AA0A6',
+            weight: 1.2,
+            opacity: 0.45,
+            fillColor: '#9AA0A6',
+            fillOpacity: 0.06,
+          };
+        }
+        const display = getLevelDisplay(props.level, props.level_label);
+        return {
+          color: display.stroke,
+          weight: 2,
+          opacity: 0.9,
+          fillColor: display.fill,
+          fillOpacity: 0.28,
+        };
+      },
+      onEachFeature(feature, poly) {
+        const id = feature?.properties?.id;
+        const props = visibleById.get(id);
+        if (!props) return;
+        const display = getLevelDisplay(props.level, props.level_label);
+        const precipText = formatPrecipitation(props.precipitation_mm, props.unit);
+        if (typeof poly.bindTooltip === 'function') {
+          poly.bindTooltip(`${props.name}: ${precipText} — ${display.label}`, { sticky: true });
+        }
+        if (typeof poly.on === 'function') {
+          poly.on('mouseover', () => {
+            if (typeof poly.setStyle === 'function') poly.setStyle({ fillOpacity: 0.46, weight: 2.8 });
+          });
+          poly.on('mouseout', () => {
+            if (typeof poly.setStyle === 'function') poly.setStyle({ fillOpacity: 0.28, weight: 2 });
+          });
+          poly.on('click', () => onSelectProvince(props));
+        }
+      },
+    });
+    layer.addTo(polygonsLayer);
+    if (typeof layer.bringToBack === 'function') {
+      layer.bringToBack();
+    }
+  }
+
   function render() {
     markersLayer.clearLayers();
     renderedCount = 0;
+    const visibleById = new Map();
     for (const feature of lastFeatures) {
       const props = feature?.properties;
       const coords = feature?.geometry?.coordinates;
       if (!props || !Array.isArray(coords) || coords.length < 2) continue;
       if (activeLevels && activeLevels.size > 0 && !activeLevels.has(props.level)) continue;
+      visibleById.set(props.id, props);
 
       const [lon, lat] = coords;
       const display = getLevelDisplay(props.level, props.level_label);
@@ -59,7 +117,7 @@ export function createMapController({
         fillColor: display.fill,
         color: display.stroke,
         weight: 2.5,
-        fillOpacity: 0.9,
+        fillOpacity: 0.92,
       });
 
       const summaryText = `${props.name}: ${precipText} — ${display.label}`;
@@ -72,12 +130,17 @@ export function createMapController({
       marker.addTo(markersLayer);
       renderedCount += 1;
     }
+    renderPolygons(visibleById);
     return renderedCount;
   }
 
   return {
     update(geojson) {
       lastFeatures = Array.isArray(geojson?.features) ? geojson.features : [];
+      return render();
+    },
+    setPolygons(geojson) {
+      polygonsGeoJson = geojson && Array.isArray(geojson.features) ? geojson : null;
       return render();
     },
     setLevelFilter(levels) {
@@ -89,9 +152,11 @@ export function createMapController({
         totalFeatures: lastFeatures.length,
         renderedCount,
         tileErrors,
+        hasPolygons: Boolean(polygonsGeoJson),
       };
     },
     destroy() {
+      polygonsLayer?.clearLayers();
       markersLayer.clearLayers();
       map.remove();
     },

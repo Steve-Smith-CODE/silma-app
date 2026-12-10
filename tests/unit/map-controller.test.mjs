@@ -110,3 +110,33 @@ test('map-controller renderiza 11 marcadores, reutiliza capa sin duplicar y atri
   ctrl.destroy();
   assert.equal(state.removed, true);
 });
+
+test('map-controller soporta capa coroplética de polígonos provinciales (setPolygons)', () => {
+  const { leaflet } = createFakeLeaflet();
+  let geoJsonCalls = 0;
+  let broughtToBack = false;
+  leaflet.geoJSON = (gj, opts) => {
+    geoJsonCalls += 1;
+    const styled = gj.features.map((f) => opts.style(f));
+    assert.ok(styled.length === 1 && styled[0].fillOpacity > 0);
+    return {
+      addTo() {
+        return this;
+      },
+      bringToBack() {
+        broughtToBack = true;
+      },
+    };
+  };
+  const mapa = loadFixture('vigente__mapa.json');
+  const ctrl = createMapController({ leaflet, container: { id: 'map-poly' } });
+  ctrl.update(mapa);
+  ctrl.setPolygons({
+    type: 'FeatureCollection',
+    features: [{ type: 'Feature', properties: { id: 'huamanga', name: 'Huamanga' }, geometry: { type: 'Polygon', coordinates: [] } }],
+  });
+  assert.equal(geoJsonCalls, 1);
+  assert.equal(broughtToBack, true);
+  assert.equal(ctrl.getStats().hasPolygons, true);
+  ctrl.destroy();
+});

@@ -36,10 +36,25 @@ function chooseWeatherIcon(summary) {
   return 'partly_cloudy_day';
 }
 
+export function buildEnsoPill(enso) {
+  if (!enso || !enso.available) return null;
+  const sign = enso.anomaly_c > 0 ? '+' : '';
+  const txt = `NOAA ONI: ${enso.phase} (${sign}${enso.anomaly_c.toFixed(2)} °C · ${enso.season})`;
+  return createEl(
+    'span',
+    {
+      className: 'meta-pill meta-pill-enso tabular-nums',
+      dataset: { phase: enso.phase },
+      title: `${enso.source} — Intensidad: ${enso.intensity}`,
+    },
+    [buildIcon('public'), txt],
+  );
+}
+
 /**
  * Tarjeta hero meteorológica inspirada en Google Weather para S01.
  */
-export function buildWeatherHero(summary, metadata) {
+export function buildWeatherHero(summary, metadata, v2 = null) {
   const snap = metadata?.snapshot ?? null;
   const fresh = getFreshnessBanner(metadata);
   const maxProv = summary.maxProvince;
@@ -50,20 +65,26 @@ export function buildWeatherHero(summary, metadata) {
       ? 'Último pronóstico caducado (mostrado en gris solo como referencia)'
       : 'Esperando la primera actualización automática del pronóstico';
 
+  const metaPills = [
+    createEl('span', { className: 'meta-pill tabular-nums' }, [
+      buildIcon('calendar_today'),
+      `Fecha: ${formatForecastDate(snap?.forecast_date)}`,
+    ]),
+    createEl('span', { className: 'meta-pill' }, [buildIcon(fresh.icon), fresh.label]),
+    createEl('span', { className: 'meta-pill' }, [
+      snap?.thresholds_validated ? 'ERA5 1991–2020 (P90/P95) · 33 pts' : 'Open-Meteo · CC BY 4.0',
+    ]),
+  ];
+  const ensoPill = buildEnsoPill(v2?.enso);
+  if (ensoPill) metaPills.push(ensoPill);
+
   const heroMain = createEl('div', { className: 'weather-hero-main' }, [
     createEl('div', { className: 'weather-hero-icon' }, [buildIcon(chooseWeatherIcon(summary), true)]),
     createEl('div', {}, [
-      createEl('div', { className: 't-label-md text-muted' }, ['AYACUCHO · PRONÓSTICO DIARIO (24 H)']),
+      createEl('div', { className: 't-label-md text-muted' }, ['AYACUCHO · MONITOREO MULTIPUNTO (24 H)']),
       createEl('div', { className: 'weather-hero-metric' }, [peakText]),
-      createEl('p', { className: 't-body-md text-muted', style: null }, [peakSubtitle]),
-      createEl('div', { className: 'weather-hero-meta' }, [
-        createEl('span', { className: 'meta-pill tabular-nums' }, [
-          buildIcon('calendar_today'),
-          `Fecha: ${formatForecastDate(snap?.forecast_date)}`,
-        ]),
-        createEl('span', { className: 'meta-pill' }, [buildIcon(fresh.icon), fresh.label]),
-        createEl('span', { className: 'meta-pill' }, ['Open-Meteo · CC BY 4.0']),
-      ]),
+      createEl('p', { className: 't-body-md text-muted' }, [peakSubtitle]),
+      createEl('div', { className: 'weather-hero-meta' }, metaPills),
     ]),
   ]);
 
@@ -71,8 +92,8 @@ export function buildWeatherHero(summary, metadata) {
   const summaryLine = !summary.hasUsableData
     ? 'Sin provincias evaluables en estado vigente.'
     : activeAlerts > 0
-      ? `${activeAlerts} provincia(s) superan el umbral referencial de demostración.`
-      : 'Todas las provincias se mantienen por debajo de 7.5 mm/día en el pronóstico vigente.';
+      ? `${activeAlerts} provincia(s) superan su percentil climatológico P90/P95 (ERA5 1991–2020).`
+      : 'Las 11 provincias se mantienen por debajo de su percentil climatológico P90 vigente.';
 
   const heroSide = createEl('div', { className: 'weather-hero-side' }, [
     createEl('div', { className: 't-title-md' }, ['Estado regional referencial']),
@@ -151,20 +172,37 @@ export function buildProvincesTable(provinces, metadata) {
   ]);
 }
 
-export function buildProvinceDrawerContent(p, metadata, { onCopyCoords } = {}) {
+export function buildProvinceDrawerContent(p, metadata, { onCopyCoords, v2Prov = null } = {}) {
   const snap = metadata?.snapshot ?? null;
   const freshness = getFreshnessBanner(metadata).label;
   const coordsLabel = `${p.point.lat.toFixed(4)}, ${p.point.lon.toFixed(4)}`;
+  const isCalibrated = Boolean(snap?.thresholds_validated || v2Prov?.climatology);
+  const yMm = v2Prov?.climatology?.p90_wet_mm ?? p.thresholds?.yellow_mm ?? 7.5;
+  const rMm = v2Prov?.climatology?.p95_wet_mm ?? p.thresholds?.red_mm ?? 15;
 
-  const dl = createEl('dl', { className: 'kv-list' }, [
+  const dlItems = [
     createEl('dt', {}, ['Acumulado diario (24 h)']),
     createEl('dd', { className: 'tabular-nums' }, [formatPrecipitation(p.precipitation_mm, p.unit)]),
     createEl('dt', {}, ['UBIGEO (INEI)']),
     createEl('dd', { className: 'tabular-nums' }, [p.ubigeo ?? 'Por validar']),
-    createEl('dt', {}, ['Umbrales (demo v0.1)']),
-    createEl('dd', { className: 'tabular-nums' }, [
-      `Vig. ≥ ${p.thresholds?.yellow_mm ?? 7.5} mm · Alto ≥ ${p.thresholds?.red_mm ?? 15} mm`,
-    ]),
+    createEl('dt', {}, [isCalibrated ? 'Umbrales ERA5 (P90/P95)' : 'Umbrales (demo v0.1)']),
+    createEl('dd', { className: 'tabular-nums' }, [`Vig. ≥ ${yMm} mm · Alto ≥ ${rMm} mm`]),
+  ];
+
+  if (v2Prov?.multipoint) {
+    dlItems.push(
+      createEl('dt', {}, ['Gradiente multipunto (3 pts)']),
+      createEl('dd', { className: 'tabular-nums' }, [
+        `${v2Prov.multipoint.min_mm} – ${v2Prov.multipoint.max_mm} mm (prom. ${v2Prov.multipoint.avg_mm})`,
+      ]),
+      createEl('dt', {}, ['Lluvia previa (72 h)']),
+      createEl('dd', { className: 'tabular-nums' }, [
+        `${v2Prov.antecedent_72h_mm} mm · sat. ${v2Prov.saturation_context}`,
+      ]),
+    );
+  }
+
+  dlItems.push(
     createEl('dt', {}, ['Fecha de pronóstico']),
     createEl('dd', { className: 'tabular-nums' }, [formatForecastDate(snap?.forecast_date)]),
     createEl('dt', {}, ['Generado']),
@@ -173,14 +211,14 @@ export function buildProvinceDrawerContent(p, metadata, { onCopyCoords } = {}) {
     createEl('dd', {}, [freshness]),
     createEl('dt', {}, ['Celda de grilla']),
     createEl('dd', { className: 'tabular-nums' }, [p.grid ? formatDistanceKm(p.grid.distance_km) : MISSING_VALUE]),
-    createEl('dt', {}, ['Fuente']),
-    createEl('dd', {}, [`${snap?.source?.provider ?? 'Open-Meteo'} (${snap?.source?.license ?? 'CC BY 4.0'})`]),
-  ]);
+  );
+
+  const dl = createEl('dl', { className: 'kv-list' }, dlItems);
 
   const actions = [
     createEl('a', { className: 'btn btn-primary', href: `provincias.html?id=${encodeURIComponent(p.id)}` }, [
       buildIcon('open_in_new'),
-      createEl('span', {}, ['Ver detalle completo']),
+      createEl('span', {}, ['Ver detalle 14 d + 24 h']),
     ]),
   ];
 
@@ -203,10 +241,243 @@ export function buildProvinceDrawerContent(p, metadata, { onCopyCoords } = {}) {
     ]),
     dl,
     createEl('p', { className: 't-body-sm text-muted' }, [
-      'Un punto no representa toda la provincia. Información referencial basada en pronóstico numérico.',
+      'Análisis multipunto de código abierto (SILMA v2.0). Complementa el monitoreo; no sustituye a SENAMHI, INDECI o CENEPRED.',
     ]),
     createEl('div', { className: 'filter-bar' }, actions),
   ];
+}
+
+export function buildHourly24hCard(hourly24h) {
+  const items = Array.isArray(hourly24h) ? hourly24h : [];
+  if (items.length === 0) return null;
+  const maxMm = Math.max(2, ...items.map((h) => Number(h.mm) || 0));
+
+  const strip = createEl(
+    'div',
+    { className: 'hourly-strip', role: 'list', 'aria-label': 'Pronóstico horario de lluvia para las próximas 24 horas' },
+    items.map((h) => {
+      const mm = Number(h.mm) || 0;
+      const pct = Math.min(100, Math.round((mm / maxMm) * 100));
+      const bar = createEl('div', { className: 'hourly-bar' });
+      bar.style.height = `${mm > 0 ? Math.max(8, pct) : 4}%`;
+      return createEl('div', { className: 'hourly-item', role: 'listitem' }, [
+        createEl('span', { className: 'hourly-mm' }, [`${mm.toFixed(1)}`]),
+        createEl('div', { className: 'hourly-bar-wrap' }, [bar]),
+        createEl('span', { className: 'hourly-prob' }, [`${h.prob_pct ?? 0}%`]),
+        createEl('span', { className: 'hourly-time' }, [String(h.hour ?? '').slice(0, 5)]),
+      ]);
+    }),
+  );
+
+  return createEl('section', { className: 'card mt-4', 'aria-label': 'Evolución horaria 24 horas' }, [
+    createEl('div', { className: 'card-header' }, [
+      createEl('div', {}, [
+        createEl('h2', { className: 't-title-lg' }, ['Curva horaria de precipitación (hoy · 24 h)']),
+        createEl('p', { className: 't-body-sm text-muted' }, [
+          'Acumulado horario (mm/h) y probabilidad de lluvia en hora local America/Lima (Open-Meteo).',
+        ]),
+      ]),
+    ]),
+    strip,
+  ]);
+}
+
+export function buildTimeline14dCard(v2Prov) {
+  const days = Array.isArray(v2Prov?.daily_14d) ? v2Prov.daily_14d : [];
+  if (days.length === 0) return null;
+  const p90 = v2Prov.climatology?.p90_wet_mm ?? 10;
+  const p95 = v2Prov.climatology?.p95_wet_mm ?? 15;
+  const maxVal = Math.max(p95 * 1.25, 10, ...days.map((d) => Number(d.mm) || 0));
+
+  const refP90 = createEl('div', { className: 'timeline-ref-line', dataset: { ref: 'p90' } }, [
+    createEl('span', { className: 'timeline-ref-tag tabular-nums' }, [`P90: ${p90} mm`]),
+  ]);
+  refP90.style.bottom = `${Math.min(95, (p90 / maxVal) * 100).toFixed(1)}%`;
+
+  const refP95 = createEl('div', { className: 'timeline-ref-line', dataset: { ref: 'p95' } }, [
+    createEl('span', { className: 'timeline-ref-tag tabular-nums' }, [`P95: ${p95} mm`]),
+  ]);
+  refP95.style.bottom = `${Math.min(96, (p95 / maxVal) * 100).toFixed(1)}%`;
+
+  const barCols = days.map((d) => {
+    const mm = Number(d.mm) || 0;
+    const hPct = Math.min(100, (mm / maxVal) * 100);
+    const kind = d.is_today ? 'today' : d.is_past ? 'past' : 'forecast';
+    const alert = mm >= p95 ? 'umbral_alto' : mm >= p90 ? 'vigilancia' : 'normal';
+    const bar = createEl('div', {
+      className: 'timeline-bar',
+      dataset: { kind, alert },
+      title: `${d.date}: ${mm.toFixed(1)} mm (${d.is_today ? 'Hoy' : d.is_past ? 'Reciente' : 'Pronóstico'})`,
+    });
+    bar.style.height = `${mm > 0 ? Math.max(5, hPct) : 2}%`;
+    return createEl('div', { className: 'timeline-col' }, [
+      createEl('span', { className: 'timeline-val' }, [mm.toFixed(1)]),
+      bar,
+    ]);
+  });
+
+  const dateLabels = days.map((d) => {
+    const short = d.is_today ? 'Hoy' : String(d.date).slice(5);
+    return createEl('span', { className: 'timeline-date', dataset: { today: String(Boolean(d.is_today)) } }, [short]);
+  });
+
+  return createEl('section', { className: 'card mt-4', 'aria-label': 'Serie real de 14 días' }, [
+    createEl('div', { className: 'card-header' }, [
+      createEl('div', {}, [
+        createEl('h2', { className: 't-title-lg' }, ['Serie temporal real de 14 días (7 pasados + 7 pronóstico)']),
+        createEl('p', { className: 't-body-sm text-muted' }, [
+          'Datos diarios reales de Open-Meteo sin simulación, contrastados con percentiles ERA5-Land 1991–2020.',
+        ]),
+      ]),
+    ]),
+    createEl('div', { className: 'timeline-chart' }, [
+      createEl('div', { className: 'timeline-bars' }, [...barCols, refP90, refP95]),
+      createEl('div', { className: 'timeline-dates' }, dateLabels),
+    ]),
+    createEl('div', { className: 'timeline-legend' }, [
+      createEl('div', { className: 'timeline-legend-items' }, [
+        createEl('span', {}, [createEl('span', { className: 'swatch swatch-past' }), '7 días recientes']),
+        createEl('span', {}, [createEl('span', { className: 'swatch swatch-today' }), 'Hoy']),
+        createEl('span', {}, [createEl('span', { className: 'swatch swatch-forecast' }), 'Pronóstico (6 d)']),
+      ]),
+      createEl('div', { className: 'timeline-legend-items tabular-nums' }, [
+        createEl('strong', {}, [`Pasados 7 d: ${v2Prov.past_7d_mm} mm`]),
+        createEl('strong', {}, [`Próximos 7 d: ${v2Prov.next_7d_mm} mm`]),
+      ]),
+    ]),
+  ]);
+}
+
+export function buildMultipointCard(v2Prov) {
+  const mp = v2Prov?.multipoint;
+  if (!mp || !Array.isArray(mp.stations) || mp.stations.length === 0) return null;
+
+  const roleLabels = {
+    capital: 'Capital provincial',
+    zona_alta: 'Zona alta / Puna',
+    valle: 'Valle / Vertiente',
+    selva_vraem: 'Selva / VRAEM',
+  };
+
+  return createEl('article', { className: 'card' }, [
+    createEl('h2', { className: 't-title-lg' }, ['Muestreo multipunto y gradiente altitudinal']),
+    createEl('p', { className: 't-body-sm text-muted mt-3' }, [
+      'Tres puntos georreferenciados por provincia para capturar la variabilidad entre sierra alta, valles y selva.',
+    ]),
+    createEl('div', { className: 'multipoint-stats' }, [
+      createEl('div', { className: 'stat-tile' }, [
+        createEl('span', { className: 'stat-tile-label' }, ['Mínimo provincial']),
+        createEl('span', { className: 'stat-tile-val' }, [`${mp.min_mm} mm`]),
+      ]),
+      createEl('div', { className: 'stat-tile' }, [
+        createEl('span', { className: 'stat-tile-label' }, ['Promedio (3 pts)']),
+        createEl('span', { className: 'stat-tile-val' }, [`${mp.avg_mm} mm`]),
+      ]),
+      createEl('div', { className: 'stat-tile' }, [
+        createEl('span', { className: 'stat-tile-label' }, ['Máximo provincial']),
+        createEl('span', { className: 'stat-tile-val' }, [`${mp.max_mm} mm`]),
+      ]),
+    ]),
+    createEl(
+      'ul',
+      { className: 'station-list' },
+      mp.stations.map((st) =>
+        createEl('li', { className: 'station-row' }, [
+          createEl('div', { className: 'station-info' }, [
+            createEl('span', { className: 'station-role' }, [roleLabels[st.role] ?? st.role]),
+            createEl('strong', {}, [st.label]),
+            createEl('span', { className: 't-body-sm text-muted tabular-nums' }, [
+              `${st.elevation_m} m s. n. m. · ${st.lat.toFixed(3)}, ${st.lon.toFixed(3)}`,
+            ]),
+          ]),
+          createEl('strong', { className: 't-title-md tabular-nums' }, [`${st.today_mm} mm`]),
+        ]),
+      ),
+    ),
+  ]);
+}
+
+export function buildHydroClimateCard(p, metadata, v2Prov, enso) {
+  const snap = metadata?.snapshot ?? null;
+  const clim = v2Prov?.climatology;
+  const sat = v2Prov?.saturation_context ?? 'baja';
+  const satText = sat === 'alta' ? 'Saturación antecedente alta' : sat === 'moderada' ? 'Saturación moderada' : 'Saturación baja';
+
+  const dlItems = [];
+  if (v2Prov) {
+    dlItems.push(
+      createEl('dt', {}, ['Lluvia acumulada previa (72 h)']),
+      createEl('dd', { className: 'tabular-nums' }, [
+        `${v2Prov.antecedent_72h_mm} mm `,
+        createEl('span', { className: 'saturation-pill', dataset: { sat } }, [satText]),
+      ]),
+    );
+  }
+  if (clim) {
+    dlItems.push(
+      createEl('dt', {}, [`Normal OMM (${clim.period})`]),
+      createEl('dd', { className: 'tabular-nums' }, [`Media anual: ${clim.annual_mean_mm} mm`]),
+      createEl('dt', {}, ['Percentiles días húmedos (≥ 1 mm)']),
+      createEl('dd', { className: 'tabular-nums' }, [`P90: ${clim.p90_wet_mm} mm · P95: ${clim.p95_wet_mm} mm`]),
+      createEl('dt', {}, ['Máximo diario ERA5 (1991–2020)']),
+      createEl('dd', { className: 'tabular-nums' }, [`${clim.max_1991_2020_mm} mm/día`]),
+    );
+  }
+  if (enso?.available) {
+    const sign = enso.anomaly_c > 0 ? '+' : '';
+    dlItems.push(
+      createEl('dt', {}, ['Índice ENSO oficial (NOAA ONI)']),
+      createEl('dd', { className: 'tabular-nums' }, [
+        `${enso.phase} (${enso.intensity}, ${sign}${enso.anomaly_c.toFixed(2)} °C · ${enso.season})`,
+      ]),
+    );
+  }
+  dlItems.push(
+    createEl('dt', {}, ['Fuentes abiertas']),
+    createEl('dd', {}, [
+      `${snap?.source?.provider ?? 'Open-Meteo'} (CC BY 4.0) · ERA5-Land · NOAA CPC · MINAM/INEI`,
+    ]),
+  );
+
+  return createEl('article', { className: 'card' }, [
+    createEl('h2', { className: 't-title-lg' }, ['Contexto hidrológico, climatología y fuentes oficiales']),
+    createEl('dl', { className: 'kv-list mt-3' }, dlItems),
+    createEl('p', { className: 't-body-sm text-muted mt-3' }, [
+      'SILMA v2.0 integra reanálisis ERA5-Land (1991–2020), muestreo multipunto (33 estaciones), series reales de 14 días y el índice ONI de NOAA. Es una herramienta técnico-científica libre que complementa el monitoreo, pero NO sustituye los avisos oficiales de SENAMHI, INDECI ni CENEPRED.',
+    ]),
+    createEl('div', { className: 'official-links' }, [
+      createEl(
+        'a',
+        {
+          className: 'btn btn-outlined',
+          href: 'https://www.senamhi.gob.pe/?p=aviso-meteorologico',
+          target: '_blank',
+          rel: 'noopener noreferrer',
+        },
+        [buildIcon('open_in_new'), createEl('span', {}, ['SENAMHI Avisos'])],
+      ),
+      createEl(
+        'a',
+        {
+          className: 'btn btn-outlined',
+          href: 'https://www.gob.pe/indeci',
+          target: '_blank',
+          rel: 'noopener noreferrer',
+        },
+        [buildIcon('open_in_new'), createEl('span', {}, ['INDECI / COEN'])],
+      ),
+      createEl(
+        'a',
+        {
+          className: 'btn btn-outlined',
+          href: 'https://sigrid.cenepred.gob.pe/sigridv3/',
+          target: '_blank',
+          rel: 'noopener noreferrer',
+        },
+        [buildIcon('open_in_new'), createEl('span', {}, ['SIGRID CENEPRED'])],
+      ),
+    ]),
+  ]);
 }
 
 export function buildEmptyState({ iconName, title, message, actionHref, actionLabel }) {
