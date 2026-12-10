@@ -6,6 +6,10 @@ import { createThemeManager, THEME_STORAGE_KEY } from '../../public/js/theme/the
 test('resolveApiBaseUrl rechaza marcadores REEMPLAZAR_ y enruta Pages prod/staging/local', () => {
   assert.equal(resolveApiBaseUrl({ explicit: 'https://api.ejemplo.dev/' }), 'https://api.ejemplo.dev');
   assert.equal(
+    resolveApiBaseUrl({ doc: null, loc: { hostname: 'silma.activoslabovalle.trade', origin: 'https://silma.activoslabovalle.trade' } }),
+    'https://silma-api.activoslabovalle.trade',
+  );
+  assert.equal(
     resolveApiBaseUrl({ doc: null, loc: { hostname: 'silma-app.pages.dev', origin: 'https://silma-app.pages.dev' } }),
     'https://silma-api.recetario-ayacuchano.workers.dev',
   );

@@ -4,6 +4,7 @@
 export const DEFAULT_API_BASE_URL = 'http://localhost:8787';
 export const STAGING_API_BASE_URL = 'https://silma-api-staging.recetario-ayacuchano.workers.dev';
 export const PRODUCTION_API_BASE_URL = 'https://silma-api.recetario-ayacuchano.workers.dev';
+export const CUSTOM_DOMAIN_API_BASE_URL = 'https://silma-api.activoslabovalle.trade';
 
 export const PROVINCES_DIRECTORY = Object.freeze([
   { id: 'huamanga', name: 'Huamanga', capital: 'Ayacucho', ubigeo: '0501' },
@@ -98,7 +99,9 @@ export function resolveApiBaseUrl({ explicit, doc = globalThis.document, loc = g
   const metaContent = doc?.querySelector?.('meta[name="silma-api-base"]')?.getAttribute?.('content');
   const host = loc?.hostname ?? '';
   let originFallback;
-  if (host === 'silma-app.pages.dev') {
+  if (host === 'silma.activoslabovalle.trade') {
+    originFallback = CUSTOM_DOMAIN_API_BASE_URL;
+  } else if (host === 'silma-app.pages.dev') {
     originFallback = PRODUCTION_API_BASE_URL;
   } else if (host.endsWith('.pages.dev')) {
     originFallback = STAGING_API_BASE_URL;
