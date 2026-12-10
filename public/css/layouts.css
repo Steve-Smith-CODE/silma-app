@@ -256,3 +256,11 @@
 
 .mt-3 { margin-top: var(--space-3); }
 .mt-4 { margin-top: var(--space-4); }
+
+.app-footer .footer-dev {
+  flex-basis: 100%;
+}
+
+.app-footer .footer-dev code {
+  font-size: 0.75rem;
+}

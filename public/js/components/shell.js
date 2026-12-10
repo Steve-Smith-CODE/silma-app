@@ -1,7 +1,7 @@
 // Shell compartido de SILMA (Top App Bar con autocompletado tipo Google Maps, Navigation Rail, Bottom Nav, Footer, Banners y Snackbar).
 // Construido exclusivamente con createEl/textContent (cero innerHTML).
 
-import { PROVINCES_DIRECTORY } from '../config.js';
+import { PROVINCES_DIRECTORY, resolveApiBaseUrl } from '../config.js';
 import { createEl, replaceChildrenSafe } from '../utils/dom.js';
 import { normalizeText } from '../utils/filter.js';
 import { formatLimaDateTime, getFreshnessBanner } from '../utils/format.js';
@@ -20,6 +20,29 @@ function icon(name, filled = false) {
     { className: filled ? 'material-symbols-rounded filled' : 'material-symbols-rounded', 'aria-hidden': 'true' },
     [name],
   );
+}
+
+/**
+ * Línea «Para desarrolladores»: enlaces a la API REST y dirección del servidor MCP.
+ * Se omite si la URL base de la API no es válida (nunca se muestra un enlace roto).
+ */
+export function buildDevLine(resolve = resolveApiBaseUrl) {
+  let base;
+  try {
+    base = resolve();
+  } catch {
+    return null;
+  }
+  const link = (path, label) =>
+    createEl('a', { href: `${base}${path}`, target: '_blank', rel: 'noopener noreferrer' }, [label]);
+  return createEl('span', { className: 'footer-dev' }, [
+    'Para desarrolladores: ',
+    link('/api/v1/provincias', 'API REST'),
+    ' · ',
+    link('/api/v2/analisis', 'Análisis v2'),
+    ' · Servidor MCP: ',
+    createEl('code', {}, [`${base}/mcp`]),
+  ]);
 }
 
 export function mountShell({ pageId, themeManager, onRefresh }) {
@@ -232,7 +255,8 @@ export function mountShell({ pageId, themeManager, onRefresh }) {
     replaceChildrenSafe(footer, [
       createEl('span', {}, ['Fuentes: Open-Meteo (CC BY 4.0) · ERA5-Land 1991–2020 · NOAA CPC · MINAM/INEI']),
       createEl('span', {}, ['Mapa © colaboradores de OpenStreetMap · Código bajo licencia MIT']),
-    ]);
+      buildDevLine(),
+    ].filter(Boolean));
   }
 
   return {
