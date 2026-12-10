@@ -174,7 +174,7 @@ export function mountShell({ pageId, themeManager, onRefresh }) {
 
   if (footer) {
     replaceChildrenSafe(footer, [
-      createEl('span', {}, ['Fuente: Open-Meteo (CC BY 4.0) · Pronóstico diario · Umbrales de demostración v0.1']),
+      createEl('span', {}, ['Fuentes: Open-Meteo (CC BY 4.0) · ERA5-Land 1991–2020 · NOAA CPC · MINAM/INEI']),
       createEl('span', {}, [
         createEl('a', { href: 'transparencia.html' }, ['Transparencia']),
         ' · ',
