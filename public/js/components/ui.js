@@ -29,10 +29,10 @@ export function buildStatusChip(level, apiLabel) {
 
 function chooseWeatherIcon(summary) {
   if (!summary.hasUsableData || !summary.maxProvince) return 'cloud_off';
-  const mm = summary.maxProvince.precipitation_mm;
-  if (mm >= 15) return 'thunderstorm';
-  if (mm >= 7.5) return 'rainy';
-  if (mm > 0) return 'water_drop';
+  const { precipitation_mm: mm, level } = summary.maxProvince;
+  if (level === 'umbral_alto') return 'thunderstorm';
+  if (level === 'vigilancia') return 'rainy';
+  if (Number.isFinite(mm) && mm > 0) return 'water_drop';
   return 'partly_cloudy_day';
 }
 
@@ -77,6 +77,9 @@ export function buildWeatherHero(summary, metadata, v2 = null) {
   ];
   const ensoPill = buildEnsoPill(v2?.enso);
   if (ensoPill) metaPills.push(ensoPill);
+  if (v2?.warning) {
+    metaPills.push(createEl('span', { className: 'meta-pill', role: 'status', dataset: { freshness: v2.freshness } }, [v2.warning]));
+  }
 
   const heroMain = createEl('div', { className: 'weather-hero-main' }, [
     createEl('div', { className: 'weather-hero-icon' }, [buildIcon(chooseWeatherIcon(summary), true)]),
@@ -177,8 +180,8 @@ export function buildProvinceDrawerContent(p, metadata, { onCopyCoords, v2Prov =
   const freshness = getFreshnessBanner(metadata).label;
   const coordsLabel = `${p.point.lat.toFixed(4)}, ${p.point.lon.toFixed(4)}`;
   const isCalibrated = Boolean(snap?.thresholds_validated || v2Prov?.climatology);
-  const yMm = v2Prov?.climatology?.p90_wet_mm ?? p.thresholds?.yellow_mm ?? 7.5;
-  const rMm = v2Prov?.climatology?.p95_wet_mm ?? p.thresholds?.red_mm ?? 15;
+  const yMm = v2Prov?.climatology?.p90_wet_mm ?? p.thresholds?.yellow_mm ?? null;
+  const rMm = v2Prov?.climatology?.p95_wet_mm ?? p.thresholds?.red_mm ?? null;
 
   const dlItems = [
     createEl('dt', {}, ['Acumulado diario (24 h)']),
@@ -186,18 +189,18 @@ export function buildProvinceDrawerContent(p, metadata, { onCopyCoords, v2Prov =
     createEl('dt', {}, ['UBIGEO (INEI)']),
     createEl('dd', { className: 'tabular-nums' }, [p.ubigeo ?? 'Por validar']),
     createEl('dt', {}, [isCalibrated ? 'Umbrales ERA5 (P90/P95)' : 'Umbrales (demo v0.1)']),
-    createEl('dd', { className: 'tabular-nums' }, [`Vig. ≥ ${yMm} mm · Alto ≥ ${rMm} mm`]),
+    createEl('dd', { className: 'tabular-nums' }, [`Vig. ≥ ${formatPrecipitation(yMm)} · Alto ≥ ${formatPrecipitation(rMm)}`]),
   ];
 
   if (v2Prov?.multipoint) {
     dlItems.push(
       createEl('dt', {}, ['Gradiente multipunto (3 pts)']),
       createEl('dd', { className: 'tabular-nums' }, [
-        `${v2Prov.multipoint.min_mm} – ${v2Prov.multipoint.max_mm} mm (prom. ${v2Prov.multipoint.avg_mm})`,
+        `${formatPrecipitation(v2Prov.multipoint.min_mm)} – ${formatPrecipitation(v2Prov.multipoint.max_mm)} (prom. ${formatPrecipitation(v2Prov.multipoint.avg_mm)})`,
       ]),
       createEl('dt', {}, ['Lluvia previa (72 h)']),
       createEl('dd', { className: 'tabular-nums' }, [
-        `${v2Prov.antecedent_72h_mm} mm · sat. ${v2Prov.saturation_context}`,
+        `${formatPrecipitation(v2Prov.antecedent_72h_mm)}${v2Prov.antecedent_72h_ge_p90 ? ' · ≥ P90 diario' : ''}`,
       ]),
     );
   }
@@ -250,20 +253,21 @@ export function buildProvinceDrawerContent(p, metadata, { onCopyCoords, v2Prov =
 export function buildHourly24hCard(hourly24h) {
   const items = Array.isArray(hourly24h) ? hourly24h : [];
   if (items.length === 0) return null;
-  const maxMm = Math.max(2, ...items.map((h) => Number(h.mm) || 0));
+  const maxMm = Math.max(2, ...items.map((h) => (Number.isFinite(h.mm) ? h.mm : 0)));
 
   const strip = createEl(
     'div',
-    { className: 'hourly-strip', role: 'list', 'aria-label': 'Pronóstico horario de lluvia para las próximas 24 horas' },
+    { className: 'hourly-strip', role: 'list', tabindex: '0', 'aria-label': 'Pronóstico horario de lluvia para las próximas 24 horas' },
     items.map((h) => {
-      const mm = Number(h.mm) || 0;
+      const has = Number.isFinite(h.mm);
+      const mm = has ? h.mm : 0;
       const pct = Math.min(100, Math.round((mm / maxMm) * 100));
-      const bar = createEl('div', { className: 'hourly-bar' });
-      bar.style.height = `${mm > 0 ? Math.max(8, pct) : 4}%`;
+      const bar = createEl('div', { className: 'hourly-bar', dataset: { missing: String(!has) } });
+      bar.style.height = `${!has ? 0 : mm > 0 ? Math.max(8, pct) : 4}%`;
       return createEl('div', { className: 'hourly-item', role: 'listitem' }, [
-        createEl('span', { className: 'hourly-mm' }, [`${mm.toFixed(1)}`]),
+        createEl('span', { className: 'hourly-mm' }, [has ? mm.toFixed(1) : MISSING_VALUE]),
         createEl('div', { className: 'hourly-bar-wrap' }, [bar]),
-        createEl('span', { className: 'hourly-prob' }, [`${h.prob_pct ?? 0}%`]),
+        createEl('span', { className: 'hourly-prob' }, [Number.isInteger(h.prob_pct) ? `${h.prob_pct}%` : MISSING_VALUE]),
         createEl('span', { className: 'hourly-time' }, [String(h.hour ?? '').slice(0, 5)]),
       ]);
     }),
@@ -285,9 +289,9 @@ export function buildHourly24hCard(hourly24h) {
 export function buildTimeline14dCard(v2Prov) {
   const days = Array.isArray(v2Prov?.daily_14d) ? v2Prov.daily_14d : [];
   if (days.length === 0) return null;
-  const p90 = v2Prov.climatology?.p90_wet_mm ?? 10;
-  const p95 = v2Prov.climatology?.p95_wet_mm ?? 15;
-  const maxVal = Math.max(p95 * 1.25, 10, ...days.map((d) => Number(d.mm) || 0));
+  const p90 = v2Prov.climatology?.p90_wet_mm;
+  const p95 = v2Prov.climatology?.p95_wet_mm;
+  const maxVal = Math.max(Number.isFinite(p95) ? p95 * 1.25 : 0, 10, ...days.map((d) => (Number.isFinite(d.mm) ? d.mm : 0)));
 
   const refP90 = createEl('div', { className: 'timeline-ref-line', dataset: { ref: 'p90' } }, [
     createEl('span', { className: 'timeline-ref-tag tabular-nums' }, [`P90: ${p90} mm`]),
@@ -300,18 +304,19 @@ export function buildTimeline14dCard(v2Prov) {
   refP95.style.bottom = `${Math.min(96, (p95 / maxVal) * 100).toFixed(1)}%`;
 
   const barCols = days.map((d) => {
-    const mm = Number(d.mm) || 0;
+    const has = Number.isFinite(d.mm);
+    const mm = has ? d.mm : 0;
     const hPct = Math.min(100, (mm / maxVal) * 100);
     const kind = d.is_today ? 'today' : d.is_past ? 'past' : 'forecast';
-    const alert = mm >= p95 ? 'umbral_alto' : mm >= p90 ? 'vigilancia' : 'normal';
+    const alert = d.level ?? 'sin_datos';
     const bar = createEl('div', {
       className: 'timeline-bar',
       dataset: { kind, alert },
-      title: `${d.date}: ${mm.toFixed(1)} mm (${d.is_today ? 'Hoy' : d.is_past ? 'Reciente' : 'Pronóstico'})`,
+      title: `${d.date}: ${formatPrecipitation(d.mm)} (${d.is_today ? 'Hoy' : d.is_past ? 'Reciente (modelo)' : 'Pronóstico'})`,
     });
-    bar.style.height = `${mm > 0 ? Math.max(5, hPct) : 2}%`;
+    bar.style.height = `${!has ? 0 : mm > 0 ? Math.max(5, hPct) : 2}%`;
     return createEl('div', { className: 'timeline-col' }, [
-      createEl('span', { className: 'timeline-val' }, [mm.toFixed(1)]),
+      createEl('span', { className: 'timeline-val' }, [has ? mm.toFixed(1) : MISSING_VALUE]),
       bar,
     ]);
   });
@@ -330,7 +335,7 @@ export function buildTimeline14dCard(v2Prov) {
         ]),
       ]),
     ]),
-    createEl('div', { className: 'timeline-chart' }, [
+    createEl('div', { className: 'timeline-chart', tabindex: '0', role: 'region', 'aria-label': 'Gráfico de la serie de 14 días' }, [
       createEl('div', { className: 'timeline-bars' }, [...barCols, refP90, refP95]),
       createEl('div', { className: 'timeline-dates' }, dateLabels),
     ]),
@@ -341,8 +346,8 @@ export function buildTimeline14dCard(v2Prov) {
         createEl('span', {}, [createEl('span', { className: 'swatch swatch-forecast' }), 'Pronóstico (6 d)']),
       ]),
       createEl('div', { className: 'timeline-legend-items tabular-nums' }, [
-        createEl('strong', {}, [`Pasados 7 d: ${v2Prov.past_7d_mm} mm`]),
-        createEl('strong', {}, [`Próximos 7 d: ${v2Prov.next_7d_mm} mm`]),
+        createEl('strong', {}, [`Pasados 7 d: ${formatPrecipitation(v2Prov.past_7d_mm)}`]),
+        createEl('strong', {}, [`Próximos 7 d: ${formatPrecipitation(v2Prov.next_7d_mm)}`]),
       ]),
     ]),
   ]);
@@ -367,15 +372,15 @@ export function buildMultipointCard(v2Prov) {
     createEl('div', { className: 'multipoint-stats' }, [
       createEl('div', { className: 'stat-tile' }, [
         createEl('span', { className: 'stat-tile-label' }, ['Mínimo provincial']),
-        createEl('span', { className: 'stat-tile-val' }, [`${mp.min_mm} mm`]),
+        createEl('span', { className: 'stat-tile-val' }, [formatPrecipitation(mp.min_mm)]),
       ]),
       createEl('div', { className: 'stat-tile' }, [
         createEl('span', { className: 'stat-tile-label' }, ['Promedio (3 pts)']),
-        createEl('span', { className: 'stat-tile-val' }, [`${mp.avg_mm} mm`]),
+        createEl('span', { className: 'stat-tile-val' }, [formatPrecipitation(mp.avg_mm)]),
       ]),
       createEl('div', { className: 'stat-tile' }, [
         createEl('span', { className: 'stat-tile-label' }, ['Máximo provincial']),
-        createEl('span', { className: 'stat-tile-val' }, [`${mp.max_mm} mm`]),
+        createEl('span', { className: 'stat-tile-val' }, [formatPrecipitation(mp.max_mm)]),
       ]),
     ]),
     createEl(
@@ -387,10 +392,10 @@ export function buildMultipointCard(v2Prov) {
             createEl('span', { className: 'station-role' }, [roleLabels[st.role] ?? st.role]),
             createEl('strong', {}, [st.label]),
             createEl('span', { className: 't-body-sm text-muted tabular-nums' }, [
-              `${st.elevation_m} m s. n. m. · ${st.lat.toFixed(3)}, ${st.lon.toFixed(3)}`,
+              `${Number.isFinite(st.elevation_m) ? `${st.elevation_m} m s. n. m.` : 'Altitud —'} · ${st.lat.toFixed(3)}, ${st.lon.toFixed(3)}`,
             ]),
           ]),
-          createEl('strong', { className: 't-title-md tabular-nums' }, [`${st.today_mm} mm`]),
+          createEl('strong', { className: 't-title-md tabular-nums' }, [formatPrecipitation(st.today_mm)]),
         ]),
       ),
     ),
@@ -400,16 +405,13 @@ export function buildMultipointCard(v2Prov) {
 export function buildHydroClimateCard(p, metadata, v2Prov, enso) {
   const snap = metadata?.snapshot ?? null;
   const clim = v2Prov?.climatology;
-  const sat = v2Prov?.saturation_context ?? 'baja';
-  const satText = sat === 'alta' ? 'Saturación antecedente alta' : sat === 'moderada' ? 'Saturación moderada' : 'Saturación baja';
 
   const dlItems = [];
   if (v2Prov) {
     dlItems.push(
       createEl('dt', {}, ['Lluvia acumulada previa (72 h)']),
       createEl('dd', { className: 'tabular-nums' }, [
-        `${v2Prov.antecedent_72h_mm} mm `,
-        createEl('span', { className: 'saturation-pill', dataset: { sat } }, [satText]),
+        `${formatPrecipitation(v2Prov.antecedent_72h_mm)}${v2Prov.antecedent_72h_ge_p90 ? ' (≥ P90 diario)' : ''} · dato descriptivo, no indica saturación del suelo ni peligro`,
       ]),
     );
   }

@@ -18,7 +18,7 @@
   }
 
   .dashboard-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .map-workspace {
@@ -151,3 +151,33 @@
     break-inside: avoid;
   }
 }
+
+/* Correcciones de reflow (WCAG 1.4.10) detectadas por la suite axe/Playwright 2026-12-09 */
+.map-card, .map-card-head, .map-canvas { min-width: 0; max-width: 100%; }
+code { overflow-wrap: anywhere; word-break: break-word; white-space: normal; }
+
+/* Reserva de espacio para contenido que llega por la API (CLS ≤ 0.1, medido 2026-12-09
+   con tools/perf-lab.mjs). Alturas tomadas de la página ya renderizada en cada ancho. */
+.top-app-bar { min-height: 64px; }
+.updated-stamp { min-width: 21rem; }
+.main-content { min-height: calc(100vh - 63px); }
+#weather-hero-host:empty { min-height: 228px; }
+#kpi-grid:empty, #report-kpi-grid:empty { min-height: 111px; }
+#report-bar-chart:empty { min-height: 362px; }
+#provinces-grid:empty { min-height: 956px; }
+@media (max-width: 1024px) {
+  #weather-hero-host:empty { min-height: 401px; }
+  #kpi-grid:empty, #report-kpi-grid:empty { min-height: 234px; }
+  #provinces-grid:empty { min-height: 1880px; }
+}
+@media (max-width: 600px) {
+  .updated-stamp { min-width: 0; }
+  #weather-hero-host:empty { min-height: 495px; }
+  #kpi-grid:empty, #report-kpi-grid:empty { min-height: 358px; }
+  #report-bar-chart:empty { min-height: 379px; }
+  #provinces-grid:empty { min-height: 3284px; }
+}
+#alerts-container:empty { min-height: 420px; }
+/* Detalle: el análisis v2 llega después que v1; el contenido final siempre supera la vista. */
+#detail-content { min-height: calc(100vh - 64px); }
+@media (max-width: 600px) { #alerts-container { min-height: 100vh; } }

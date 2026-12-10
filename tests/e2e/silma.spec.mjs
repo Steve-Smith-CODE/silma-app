@@ -6,8 +6,12 @@ test.describe('SILMA E2E — flujos principales', () => {
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('console', (msg) => {
-      if (msg.type() === 'error') errors.push(msg.text());
+      if (msg.type() !== 'error') return;
+      const src = msg.location()?.url ?? '';
+      const external = /tile\.openstreetmap\.org|fonts\.(googleapis|gstatic)\.com/.test(src);
+      if (!external) errors.push(`${msg.text()} ${src}`);
     });
+    await page.route(/tile\.openstreetmap\.org|fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
 
     await page.goto('/');
     await expect(page.locator('#kpi-grid .kpi-card')).toHaveCount(5);

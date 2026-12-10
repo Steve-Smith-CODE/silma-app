@@ -135,7 +135,7 @@ function initInicio() {
       const rows = ranked.map((p) => {
         const mp = v2?.provinces?.[p.id]?.multipoint;
         const subtitle = mp
-          ? `${p.capital ?? 'Capital'} · 3 pts: ${mp.min_mm}–${mp.max_mm} mm`
+          ? `${p.capital ?? 'Capital'} · 3 pts: ${formatPrecipitation(mp.min_mm)}–${formatPrecipitation(mp.max_mm)}`
           : (p.capital ?? 'Capital por validar');
         return createEl('li', {}, [
           createEl('a', { className: 'ranking-row', href: `provincias.html?id=${encodeURIComponent(p.id)}` }, [
@@ -440,8 +440,8 @@ function initDetalleProvincia(id) {
       if (crumb) crumb.textContent = p.name;
       document.title = `SILMA — ${p.name} | Detalle provincial`;
 
-      const yMm = v2Prov?.climatology?.p90_wet_mm ?? p.thresholds?.yellow_mm ?? 7.5;
-      const rMm = v2Prov?.climatology?.p95_wet_mm ?? p.thresholds?.red_mm ?? 15;
+      const yMm = v2Prov?.climatology?.p90_wet_mm ?? p.thresholds?.yellow_mm ?? null;
+      const rMm = v2Prov?.climatology?.p95_wet_mm ?? p.thresholds?.red_mm ?? null;
       const scaleMax = Math.max(25, Math.ceil(rMm * 1.6));
       const pct = Number.isFinite(p.precipitation_mm) ? Math.min(100, (p.precipitation_mm / scaleMax) * 100) : null;
       const segNormal = createEl('div', { className: 'threshold-seg-normal' });
@@ -465,15 +465,18 @@ function initDetalleProvincia(id) {
           buildIcon('calendar_today'),
           `Pronóstico: ${formatForecastDate(snap?.forecast_date)}`,
         ]),
-        createEl('span', { className: 'meta-pill tabular-nums' }, [`P90: ${yMm} mm · P95: ${rMm} mm`]),
+        createEl('span', { className: 'meta-pill tabular-nums' }, [`P90: ${formatPrecipitation(yMm)} · P95: ${formatPrecipitation(rMm)}`]),
       ];
       if (v2Prov) {
         heroPills.push(
-          createEl('span', { className: 'meta-pill tabular-nums' }, [`Previo 72 h: ${v2Prov.antecedent_72h_mm} mm`]),
+          createEl('span', { className: 'meta-pill tabular-nums' }, [`Previo 72 h: ${formatPrecipitation(v2Prov.antecedent_72h_mm)}`]),
         );
       }
       const ensoPill = buildEnsoPill(v2?.enso);
       if (ensoPill) heroPills.push(ensoPill);
+      if (v2?.warning) {
+        heroPills.push(createEl('span', { className: 'meta-pill', role: 'status', dataset: { freshness: v2.freshness } }, [v2.warning]));
+      }
 
       const hero = createEl('section', { className: 'card detail-hero mt-3' }, [
         createEl('div', {}, [
@@ -580,7 +583,7 @@ function initDetalleProvincia(id) {
               weight: 2.5,
               fillOpacity: 1,
             })
-              .bindTooltip(`${st.label} (${st.elevation_m} m): ${st.today_mm} mm`, { direction: 'top' })
+              .bindTooltip(createEl('span', {}, [`${st.label} (${Number.isFinite(st.elevation_m) ? `${st.elevation_m} m` : 'altitud —'}): ${formatPrecipitation(st.today_mm)}`]), { direction: 'top' })
               .addTo(mini);
           }
         } else {
@@ -591,7 +594,7 @@ function initDetalleProvincia(id) {
             weight: 2.5,
             fillOpacity: 1,
           })
-            .bindTooltip(`${p.name} (${p.capital ?? 'capital'})`, { direction: 'top' })
+            .bindTooltip(createEl('span', {}, [`${p.name} (${p.capital ?? 'capital'})`]), { direction: 'top' })
             .addTo(mini);
         }
         miniMapCtrl = { destroy: () => mini.remove() };
@@ -738,8 +741,8 @@ function initReportes() {
       const maxVal = Math.max(25, ...sorted.map((p) => (Number.isFinite(p.precipitation_mm) ? p.precipitation_mm : 0)));
 
       const bars = sorted.map((p) => {
-        const yMm = p.thresholds?.yellow_mm ?? 7.5;
-        const rMm = p.thresholds?.red_mm ?? 15.0;
+        const yMm = p.thresholds?.yellow_mm;
+        const rMm = p.thresholds?.red_mm;
         const pct = Number.isFinite(p.precipitation_mm) ? (p.precipitation_mm / maxVal) * 100 : 0;
         const fill = createEl('div', { className: 'bar-fill', dataset: { level: p.level } });
         fill.style.width = `${pct.toFixed(1)}%`;
@@ -748,6 +751,8 @@ function initReportes() {
         refP90.style.left = `${((yMm / maxVal) * 100).toFixed(1)}%`;
         const refP95 = createEl('span', { className: 'bar-ref-line', title: `P95 Umbral alto ${rMm} mm` });
         refP95.style.left = `${((rMm / maxVal) * 100).toFixed(1)}%`;
+        refP90.hidden = !Number.isFinite(yMm);
+        refP95.hidden = !Number.isFinite(rMm);
 
         return createEl('div', { className: 'bar-row' }, [
           createEl('a', { href: `provincias.html?id=${encodeURIComponent(p.id)}` }, [p.name]),

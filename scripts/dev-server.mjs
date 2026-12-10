@@ -41,7 +41,7 @@ const SECURITY_HEADERS = {
   'Permissions-Policy': 'geolocation=(), camera=(), microphone=()',
   'X-Frame-Options': 'DENY',
   'Content-Security-Policy':
-    "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'",
+    "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'",
 };
 
 function haversine(lat1, lon1, lat2, lon2) {
@@ -104,89 +104,16 @@ function parseNoaaOni(raw) {
   };
 }
 
-function buildFixtureV2(snap) {
-  const nowIso = snap.metadata?.served_at ?? new Date().toISOString();
-  const baseDateStr = snap.metadata?.snapshot?.forecast_date ?? '2026-12-09';
-  const baseDate = new Date(`${baseDateStr}T12:00:00Z`);
-  const provincesMap = {};
-  for (const p of snap.provinces) {
-    const today = Number.isFinite(p.precipitation_mm) ? p.precipitation_mm : 0;
-    const p90 = p.thresholds?.yellow_mm ?? 10.0;
-    const p95 = p.thresholds?.red_mm ?? 13.0;
-    const daily_14d = [];
-    for (let d = -7; d <= 6; d += 1) {
-      const dt = new Date(baseDate.getTime() + d * 86400_000).toISOString().slice(0, 10);
-      const val = d === 0 ? today : round1(Math.max(0, today * (0.45 + ((Math.abs(d) * 17) % 10) * 0.08)));
-      daily_14d.push({ date: dt, mm: val, is_past: d < 0, is_today: d === 0 });
-    }
-    const hourly_24h = Array.from({ length: 24 }, (_, h) => ({
-      hour: `${String(h).padStart(2, '0')}:00`,
-      mm: h >= 14 && h <= 19 ? round1(today / 6) : 0,
-      prob_pct: h >= 14 && h <= 19 ? 65 : 15,
-    }));
-    const past7 = round1(daily_14d.filter((x) => x.is_past).reduce((a, b) => a + b.mm, 0));
-    const ant72 = round1(daily_14d.slice(4, 7).reduce((a, b) => a + b.mm, 0));
-    const next7 = round1(daily_14d.filter((x) => !x.is_past).reduce((a, b) => a + b.mm, 0));
-    const highMm = round1(today * 1.25);
-    const valMm = round1(today * 0.85);
-    provincesMap[p.id] = {
-      id: p.id,
-      today_mm: round1(today),
-      level: p.level,
-      level_label: p.level_label,
-      antecedent_72h_mm: ant72,
-      saturation_context: ant72 >= p95 * 2 ? 'alta' : ant72 >= p90 ? 'moderada' : 'baja',
-      past_7d_mm: past7,
-      next_7d_mm: next7,
-      multipoint: {
-        min_mm: Math.min(today, highMm, valMm),
-        avg_mm: round1((today + highMm + valMm) / 3),
-        max_mm: Math.max(today, highMm, valMm),
-        stations: [
-          { role: 'capital', label: p.capital ?? p.name, lat: p.point.lat, lon: p.point.lon, elevation_m: 2760, today_mm: round1(today) },
-          { role: 'zona_alta', label: `Zona alta ${p.name}`, lat: round1(p.point.lat - 0.12), lon: round1(p.point.lon - 0.08), elevation_m: 3920, today_mm: highMm },
-          { role: 'valle', label: `Valle ${p.name}`, lat: round1(p.point.lat + 0.1), lon: round1(p.point.lon + 0.09), elevation_m: 2150, today_mm: valMm },
-        ],
-      },
-      climatology: {
-        period: '1991-2020',
-        annual_mean_mm: 1080.0,
-        p90_wet_mm: p90,
-        p95_wet_mm: p95,
-        max_1991_2020_mm: 32.5,
-      },
-      daily_14d,
-      hourly_24h,
-    };
-  }
-  return {
-    schema_version: '2.0.0',
-    generated_at: nowIso,
-    forecast_date: baseDateStr,
-    sources: {
-      forecast: 'Open-Meteo Forecast API (CC BY 4.0) — 33 puntos (3 por provincia), 14 días + curva horaria 24 h',
-      climatology: 'ERA5-Land Reanalysis via Open-Meteo Historical Archive (1991-2020)',
-      enso: 'NOAA CPC Oceanic Niño Index (ONI)',
-      boundaries: 'INEI / MINAM (GeoJSON provincial Ayacucho)',
-    },
-    disclaimer:
-      'Información técnico-científica de código abierto (SILMA v2.0). Complementa el análisis referencial y NO sustituye los avisos oficiales de SENAMHI, INDECI o CENEPRED.',
-    enso: {
-      available: true,
-      season: 'SON 2026',
-      anomaly_c: 2.73,
-      phase: 'El Niño',
-      intensity: 'Muy fuerte',
-      source: 'NOAA CPC (Oceanic Niño Index)',
-      url: 'https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt',
-    },
-    provinces: provincesMap,
-  };
+// Modo fixture: análisis v2 generado por silma-core (prueba `contract_dump`, datos de
+// Open-Meteo SINTÉTICOS). Escenarios: vigente | caducado | faltantes.
+function buildFixtureV2() {
+  const name = { vigente: 'vigente', caducado: 'caducado', faltantes: 'faltantes' }[FIXTURE_MODE] ?? 'vigente';
+  return JSON.parse(fs.readFileSync(path.join(FIXTURES_DIR, `${name}__analisis.json`), 'utf8'));
 }
 
 async function getAnalisisV2(snap) {
   if (FIXTURE_MODE || !fs.existsSync(STATIONS_V2_CFG)) {
-    return buildFixtureV2(snap);
+    return buildFixtureV2();
   }
   const THREE_HOURS = 3 * 60 * 60 * 1000;
   if (cachedV2 && Date.now() - cachedV2AtMs < THREE_HOURS) {
@@ -277,7 +204,7 @@ async function getAnalisisV2(snap) {
         level,
         level_label,
         antecedent_72h_mm: round1(ant72),
-        saturation_context: ant72 >= p.p95_wet_mm * 2 ? 'alta' : ant72 >= p.p90_wet_mm ? 'moderada' : 'baja',
+        antecedent_72h_ge_p90: ant72 >= p.p90_wet_mm,
         past_7d_mm: round1(past7),
         next_7d_mm: round1(next7),
         multipoint: {
@@ -317,13 +244,13 @@ async function getAnalisisV2(snap) {
     cachedV2AtMs = Date.now();
     return cachedV2;
   } catch {
-    return buildFixtureV2(snap);
+    return buildFixtureV2();
   }
 }
 
 async function getSnapshot() {
   if (FIXTURE_MODE) {
-    const provFile = path.join(FIXTURES_DIR, `${FIXTURE_MODE}__provincias.json`);
+    const provFile = path.join(FIXTURES_DIR, `${FIXTURE_MODE === 'faltantes' ? 'vigente' : FIXTURE_MODE}__provincias.json`);
     const data = JSON.parse(fs.readFileSync(provFile, 'utf8'));
     return data;
   }

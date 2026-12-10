@@ -5,10 +5,18 @@
   "license": "MIT",
   "type": "module",
   "description": "Frontend de SILMA (HTML5/CSS3/ES Modules/Leaflet + Material Design 3 convertido desde Google Stitch).",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "node scripts/dev-server.mjs",
     "dev:fixture": "node scripts/dev-server.mjs --fixture=vigente",
     "test": "node --test tests/unit/*.test.mjs tests/integration/*.test.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/roboto": "^5.3.1",
+    "@playwright/test": "^1.63.0",
+    "axe-core": "^4.14.1",
+    "material-symbols": "^0.40.2"
   }
 }

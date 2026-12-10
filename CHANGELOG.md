@@ -1,6 +1,18 @@
 # Changelog
 Formato: Keep a Changelog · SemVer. Sin tags hasta verificación.
 
+## [Unreleased] — accesibilidad, rendimiento y corrección v2
+### Fixed
+- Aviso de Inicio restituido: «Información referencial… No es alerta oficial ni sustituye a SENAMHI, INDECI o CENEPRED».
+- Faltantes del análisis v2 se muestran como «—» (antes «null mm» o «0%»); sin umbrales fijos 7.5/15 en el cliente; nivel diario tomado de la API.
+- WCAG: nombre accesible del logotipo, del botón Actualizar y del botón de tema; regiones desplazables enfocables; contraste de la probabilidad horaria; desbordamiento horizontal en móvil.
+- CLS: espacio reservado para contenido que llega de la API.
+- 404 de favicon en cada página.
+### Changed
+- Fuentes locales: Roboto (OFL-1.1) y Material Symbols Rounded (Apache-2.0) reducido de 5.4 MB a 67 KB con `tools/subset-icons.py`; sin Google Fonts en tiempo de ejecución; CSP `style-src 'self'; font-src 'self'`.
+### Added
+- Playwright y axe-core como dependencias; auditoría axe WCAG 2.2 AA (8 páginas × 2 temas × 4 tamaños); 32 capturas de referencia visual; `tools/perf-lab.mjs`; trabajo `e2e` en CI.
+
 ## [2.0.0] - 2026-12-09
 ### Added
 - Polígonos provinciales oficiales de Ayacucho (`public/assets/geojson/ayacucho-provincias.geojson`, MINAM/INEI) con capa coroplética interactiva en Leaflet (`map-controller.js`).

@@ -31,7 +31,7 @@ export function mountShell({ pageId, themeManager, onRefresh }) {
   const footer = document.getElementById('app-footer');
 
   if (topbar) {
-    const brand = createEl('a', { className: 'brand', href: 'index.html', 'aria-label': 'SILMA Inicio' }, [
+    const brand = createEl('a', { className: 'brand', href: 'index.html', title: 'Ir a Inicio' }, [
       createEl('span', { className: 'brand-mark' }, [icon('water_drop', true)]),
       createEl('span', { className: 'brand-text' }, [
         createEl('span', { className: 'brand-title' }, ['SILMA']),
@@ -124,11 +124,10 @@ export function mountShell({ pageId, themeManager, onRefresh }) {
         type: 'button',
         className: 'btn-icon',
         id: 'btn-theme-toggle',
-        'aria-label': 'Cambiar entre tema claro y oscuro',
         'aria-pressed': String(currentTheme === 'dark'),
         title: 'Cambiar tema claro/oscuro',
       },
-      [themeIcon],
+      [themeIcon, createEl('span', { className: 'sr-only' }, ['Tema oscuro'])],
     );
     themeBtn.addEventListener('click', () => {
       const res = themeManager.toggle();
@@ -139,7 +138,7 @@ export function mountShell({ pageId, themeManager, onRefresh }) {
 
     const refreshBtn = createEl(
       'button',
-      { type: 'button', className: 'btn btn-outlined', id: 'btn-refresh', 'aria-label': 'Actualizar pronóstico' },
+      { type: 'button', className: 'btn btn-outlined', id: 'btn-refresh', title: 'Actualizar pronóstico' },
       [icon('refresh'), createEl('span', {}, ['Actualizar'])],
     );
     refreshBtn.addEventListener('click', () => onRefresh?.());

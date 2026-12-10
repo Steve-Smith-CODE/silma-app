@@ -85,7 +85,10 @@ test('dev-server modo vigente: páginas HTML5, cabeceras de seguridad, REST, ETa
     const v2Res = await fetch(base + '/api/v2/analisis');
     assert.equal(v2Res.status, 200);
     const v2 = await v2Res.json();
-    assert.equal(v2.schema_version, '2.0.0');
+    assert.match(v2.schema_version, /^2\.1\./);
+    assert.ok(['vigente', 'retrasado', 'caducado'].includes(v2.freshness), 'v2 informa su vigencia');
+    assert.equal(v2.provinces.huamanga.saturation_context, undefined, 'sin inferencia de saturación del suelo');
+    assert.ok(v2.provinces.huamanga.daily_14d.every((d) => typeof d.level === 'string'), 'nivel diario viene de la API');
     assert.equal(Object.keys(v2.provinces).length, 11);
     assert.equal(v2.provinces.huamanga.daily_14d.length, 14);
     assert.equal(v2.provinces.huamanga.hourly_24h.length, 24);

@@ -671,7 +671,7 @@
 
 .hourly-prob {
   font-size: 0.7rem;
-  color: var(--primary);
+  color: var(--on-surface-variant);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
