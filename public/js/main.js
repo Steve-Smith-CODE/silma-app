@@ -792,37 +792,12 @@ function initReportes() {
   load();
 }
 
-// ──────────────────── S07 / S08: Transparencia y Acerca ────────────────────
-function initInfoPage() {
-  async function load() {
-    try {
-      const tr = await apiClient.getTransparencia();
-      shell.updateTimestamp({ served_at: tr?.served_at ?? new Date().toISOString() });
-      const liveMeta = document.getElementById('transparency-live-meta');
-      if (liveMeta && tr?.service) {
-        liveMeta.textContent = `Servicio activo: ${tr.service} v${tr.service_version ?? '0.1.0'} · API ${tr.api_version ?? 'v1'}`;
-      }
-      const healthEl = document.getElementById('system-health-status');
-      if (healthEl) {
-        healthEl.textContent = `Estado de la API: operativa (${tr?.service ?? 'SILMA'} v${tr?.service_version ?? '0.1.0'}).`;
-      }
-    } catch {
-      const healthEl = document.getElementById('system-health-status');
-      if (healthEl) healthEl.textContent = 'Estado de la API: sin conexión en este momento.';
-    }
-  }
-  activeLoad = load;
-  load();
-}
-
 const controllers = {
   inicio: initInicio,
   mapa: initMapa,
   provincias: initProvincias,
   alertas: initAlertas,
   reportes: initReportes,
-  transparencia: initInfoPage,
-  acerca: initInfoPage,
   404: () => shell.updateTimestamp(null),
 };
 

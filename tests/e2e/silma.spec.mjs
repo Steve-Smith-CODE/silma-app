@@ -42,8 +42,8 @@ test.describe('SILMA E2E — flujos principales', () => {
     await expect(page.locator('h1')).toHaveText('Huamanga');
   });
 
-  test('S05 vigilancia, S06 reportes, S07 transparencia, S08 acerca y S09 404', async ({ page }) => {
-    for (const path of ['/alertas.html', '/reportes.html', '/transparencia.html', '/acerca.html']) {
+  test('S05 vigilancia, S06 reportes y S09 404 (S07/S08 retiradas)', async ({ page }) => {
+    for (const path of ['/alertas.html', '/reportes.html']) {
       const res = await page.goto(path);
       expect(res.status()).toBe(200);
       await expect(page.locator('h1')).toHaveCount(1);

@@ -7,7 +7,7 @@
 import { chromium } from '@playwright/test';
 
 const BASE = process.argv[2] || 'http://127.0.0.1:8799';
-const PAGES = ['/', '/mapa.html', '/provincias.html', '/provincias.html?id=huamanga', '/alertas.html', '/reportes.html', '/transparencia.html', '/acerca.html'];
+const PAGES = ['/', '/mapa.html', '/provincias.html', '/provincias.html?id=huamanga', '/alertas.html', '/reportes.html'];
 const PROFILES = [
   { name: 'escritorio', viewport: { width: 1440, height: 900 }, cpu: 1, net: null },
   { name: 'movil', viewport: { width: 390, height: 844 }, cpu: 4, net: { latency: 150, downloadThroughput: 200_000, uploadThroughput: 96_000 } },

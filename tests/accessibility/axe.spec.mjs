@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 const AXE = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
-const PAGES = ['/', '/mapa.html', '/provincias.html', '/provincias.html?id=huamanga', '/alertas.html', '/reportes.html', '/transparencia.html', '/acerca.html'];
+const PAGES = ['/', '/mapa.html', '/provincias.html', '/provincias.html?id=huamanga', '/alertas.html', '/reportes.html'];
 
 test.beforeEach(async ({ page }) => {
   await page.route(/tile\.openstreetmap\.org|fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
@@ -18,6 +18,8 @@ for (const url of PAGES) {
       await page.goto(url);
       await page.waitForLoadState('networkidle');
       await page.evaluate(() => document.fonts.ready);
+      // La pantalla de carga se desvanece (opacidad < 1): evaluar cuando ya no está.
+      await page.locator('#silma-splash').waitFor({ state: 'detached', timeout: 10_000 }).catch(() => {});
       await page.evaluate(AXE);
       const res = await page.evaluate(() => window.axe.run(document, {
         runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },

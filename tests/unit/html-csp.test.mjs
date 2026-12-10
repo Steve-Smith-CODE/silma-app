@@ -11,8 +11,6 @@ const REQUIRED_PAGES = [
   'provincias.html',
   'alertas.html',
   'reportes.html',
-  'transparencia.html',
-  'acerca.html',
   '404.html',
 ];
 

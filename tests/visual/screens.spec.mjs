@@ -9,8 +9,6 @@ const SCREENS = [
   ['s04-detalle', '/provincias.html?id=huamanga'],
   ['s05-vigilancia', '/alertas.html'],
   ['s06-reportes', '/reportes.html'],
-  ['s07-transparencia', '/transparencia.html'],
-  ['s08-acerca', '/acerca.html'],
 ];
 
 // Referencias solo para escritorio y móvil (los extremos); tablet/laptop se cubren con E2E y axe.
@@ -27,6 +25,8 @@ for (const [name, url] of SCREENS) {
       await page.goto(url);
       await page.waitForLoadState('networkidle');
       await page.evaluate(() => document.fonts.ready);
+      // La pantalla de carga se desvanece (opacidad < 1): evaluar cuando ya no está.
+      await page.locator('#silma-splash').waitFor({ state: 'detached', timeout: 10_000 }).catch(() => {});
       await expect(page).toHaveScreenshot(`${name}-${theme}.png`, {
         fullPage: true,
         animations: 'disabled',

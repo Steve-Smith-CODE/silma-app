@@ -42,7 +42,7 @@ test('dev-server modo vigente: páginas HTML5, cabeceras de seguridad, REST, ETa
   const base = `http://127.0.0.1:${port}`;
   try {
     // 1. Todas las páginas HTML5 + cabeceras de seguridad
-    for (const p of ['/', '/mapa.html', '/provincias.html', '/alertas.html', '/reportes.html', '/transparencia.html', '/acerca.html']) {
+    for (const p of ['/', '/mapa.html', '/provincias.html', '/alertas.html', '/reportes.html']) {
       const res = await fetch(base + p);
       assert.equal(res.status, 200, `Esperado 200 en ${p}`);
       assert.equal(res.headers.get('x-content-type-options'), 'nosniff');

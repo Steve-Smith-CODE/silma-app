@@ -1,7 +1,7 @@
 // Suite de accesibilidad WCAG 2.2 AA — SILMA (ADR 0029)
 import { test, expect } from '@playwright/test';
 
-const PAGES = ['/', '/mapa.html', '/provincias.html', '/provincias.html?id=huamanga', '/alertas.html', '/reportes.html', '/transparencia.html', '/acerca.html'];
+const PAGES = ['/', '/mapa.html', '/provincias.html', '/provincias.html?id=huamanga', '/alertas.html', '/reportes.html'];
 
 test.describe('WCAG 2.2 AA — estructura, teclado y reflow', () => {
   for (const url of PAGES) {

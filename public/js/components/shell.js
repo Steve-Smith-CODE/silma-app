@@ -11,9 +11,7 @@ export const NAV_ITEMS = Object.freeze([
   { id: 'mapa', href: 'mapa.html', label: 'Mapa', icon: 'map', mobile: true },
   { id: 'provincias', href: 'provincias.html', label: 'Provincias', icon: 'location_city', mobile: true },
   { id: 'alertas', href: 'alertas.html', label: 'Vigilancia', icon: 'notifications_active', mobile: true },
-  { id: 'reportes', href: 'reportes.html', label: 'Reportes', icon: 'bar_chart', mobile: false },
-  { id: 'transparencia', href: 'transparencia.html', label: 'Transparencia', icon: 'verified_user', mobile: true },
-  { id: 'acerca', href: 'acerca.html', label: 'Acerca de', icon: 'info', mobile: false },
+  { id: 'reportes', href: 'reportes.html', label: 'Reportes', icon: 'bar_chart', mobile: true },
 ]);
 
 function icon(name, filled = false) {
@@ -233,12 +231,7 @@ export function mountShell({ pageId, themeManager, onRefresh }) {
   if (footer) {
     replaceChildrenSafe(footer, [
       createEl('span', {}, ['Fuentes: Open-Meteo (CC BY 4.0) · ERA5-Land 1991–2020 · NOAA CPC · MINAM/INEI']),
-      createEl('span', {}, [
-        createEl('a', { href: 'transparencia.html' }, ['Transparencia']),
-        ' · ',
-        createEl('a', { href: 'acerca.html' }, ['Acerca de SILMA']),
-        ' · Licencia MIT',
-      ]),
+      createEl('span', {}, ['Mapa © colaboradores de OpenStreetMap · Código bajo licencia MIT']),
     ]);
   }
 
