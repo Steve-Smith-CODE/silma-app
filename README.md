@@ -5,6 +5,7 @@ Frontend web de **SILMA — Sistema Libre de Monitoreo de Lluvias de Ayacucho** 
 > **Aviso:** Información referencial basada en pronóstico numérico. No es alerta temprana oficial ni sustituye a SENAMHI, INDECI o CENEPRED.
 
 ## Repositorios hermanos (multirepositorio independiente)
+- El frontend y el integrador `silma` son públicos; `silma-api`, `silma-docs` y SILMA Project requieren acceso concedido por el propietario.
 - Frontend (este repo): https://github.com/Steve-Smith-CODE/silma-app
 - Backend API/MCP: https://github.com/Steve-Smith-CODE/silma-api
 - Documentación y contratos: https://github.com/Steve-Smith-CODE/silma-docs
