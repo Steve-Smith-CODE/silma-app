@@ -30,6 +30,64 @@ export function mountShell({ pageId, themeManager, onRefresh }) {
   const bottomNav = document.getElementById('bottom-nav');
   const footer = document.getElementById('app-footer');
 
+  // Pantalla de carga inicial estilo Material Design 3 (en Inicio o primer ingreso de sesión)
+  const reducedMotion = Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
+  let alreadyLoaded = false;
+  try {
+    alreadyLoaded = globalThis.sessionStorage?.getItem('silma_loaded') === '1';
+  } catch {
+    alreadyLoaded = false;
+  }
+
+  let splashEl = null;
+  let splashMountedAt = 0;
+  let splashDismissed = false;
+
+  if (!reducedMotion && (pageId === 'inicio' || !alreadyLoaded) && document.body) {
+    splashEl = createEl(
+      'div',
+      { className: 'silma-splash', id: 'silma-splash', role: 'status', 'aria-live': 'polite' },
+      [
+        createEl('div', { className: 'splash-card' }, [
+          createEl('div', { className: 'splash-logo' }, [icon('water_drop', true)]),
+          createEl('div', { className: 'splash-title' }, ['SILMA']),
+          createEl('div', { className: 'splash-sub' }, ['Monitoreo de Lluvias de Ayacucho']),
+          createEl('div', { className: 'splash-progress', 'aria-hidden': 'true' }, [
+            createEl('div', { className: 'splash-progress-bar' }),
+          ]),
+          createEl('div', { className: 'splash-status' }, ['Cargando pronóstico regional…']),
+        ]),
+      ],
+    );
+    document.body.appendChild(splashEl);
+    splashMountedAt = Date.now();
+    try {
+      globalThis.sessionStorage?.setItem('silma_loaded', '1');
+    } catch {
+      // Ignorar si el navegador bloquea sessionStorage
+    }
+  }
+
+  function hideLoader() {
+    if (!splashEl || splashDismissed) return;
+    splashDismissed = true;
+    const minVisibleMs = 600;
+    const wait = Math.max(0, minVisibleMs - (Date.now() - splashMountedAt));
+    setTimeout(() => {
+      if (!splashEl) return;
+      splashEl.classList.add('is-hiding');
+      splashEl.setAttribute('aria-hidden', 'true');
+      setTimeout(() => {
+        splashEl?.remove();
+        splashEl = null;
+      }, 300);
+    }, wait);
+  }
+
+  if (splashEl) {
+    setTimeout(hideLoader, 3500);
+  }
+
   if (topbar) {
     const brand = createEl('a', { className: 'brand', href: 'index.html', title: 'Ir a Inicio' }, [
       createEl('span', { className: 'brand-mark' }, [icon('water_drop', true)]),
@@ -185,7 +243,9 @@ export function mountShell({ pageId, themeManager, onRefresh }) {
   }
 
   return {
+    hideLoader,
     updateTimestamp(metadata) {
+      hideLoader();
       const label = document.getElementById('topbar-updated-label');
       if (!label) return;
       const iso = metadata?.snapshot?.generated_at ?? metadata?.served_at ?? null;
@@ -218,6 +278,7 @@ export function mountShell({ pageId, themeManager, onRefresh }) {
       ]);
     },
     showSnackbar(message, { actionLabel = 'Reintentar', onAction } = {}) {
+      hideLoader();
       const region = document.getElementById('snackbar-region');
       if (!region) return;
       const parts = [createEl('span', {}, [message])];

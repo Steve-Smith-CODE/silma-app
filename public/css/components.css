@@ -921,3 +921,107 @@
   gap: var(--space-2);
   margin-top: var(--space-3);
 }
+
+/* ──────────────────── Pantalla de carga inicial (Splash M3) ──────────────────── */
+
+.silma-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-5);
+  background: var(--surface-lowest);
+  color: var(--on-surface);
+  opacity: 1;
+  transition: opacity 280ms ease, transform 280ms ease;
+}
+
+.silma-splash.is-hiding {
+  opacity: 0;
+  transform: scale(0.985);
+  pointer-events: none;
+}
+
+.splash-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-3);
+  max-width: 320px;
+  width: 100%;
+}
+
+.splash-logo {
+  width: 68px;
+  height: 68px;
+  border-radius: 20px;
+  background: var(--primary);
+  color: var(--on-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-md);
+  animation: silma-drop-pulse 1.6s ease-in-out infinite;
+}
+
+.splash-logo .material-symbols-rounded {
+  font-size: 36px;
+}
+
+.splash-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.splash-sub {
+  font-size: 0.875rem;
+  color: var(--on-surface-variant);
+}
+
+.splash-progress {
+  width: 180px;
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--primary-container);
+  overflow: hidden;
+  position: relative;
+  margin-top: var(--space-2);
+}
+
+.splash-progress-bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 45%;
+  border-radius: var(--radius-full);
+  background: var(--primary);
+  animation: silma-indeterminate 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.splash-status {
+  font-size: 0.75rem;
+  color: var(--on-surface-variant);
+}
+
+@keyframes silma-indeterminate {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(320%); }
+}
+
+@keyframes silma-drop-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .silma-splash,
+  .splash-logo,
+  .splash-progress-bar {
+    animation: none;
+    transition: none;
+  }
+}
