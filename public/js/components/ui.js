@@ -493,3 +493,84 @@ export function buildEmptyState({ iconName, title, message, actionHref, actionLa
   }
   return createEl('div', { className: 'empty-state' }, children);
 }
+
+// ──────────────────── Clima actual (ADR 0040) ────────────────────
+
+/** Número con unidad; ausente → «—», nunca 0. */
+export function formatMeasure(value, unit, decimals = 1) {
+  if (value === null || value === undefined || !Number.isFinite(value)) return MISSING_VALUE;
+  return `${value.toFixed(decimals)} ${unit}`;
+}
+
+const CURRENT_FRESHNESS = Object.freeze({
+  vigente: 'Vigente',
+  retrasado: 'Actualización retrasada',
+  caducado: 'Dato caducado',
+});
+
+/**
+ * Tarjeta «Ahora en Ayacucho» (o de una provincia si se pasa `provinceId`).
+ * Devuelve `null` si no hay dato o la provincia no está: nunca muestra cifras inventadas.
+ */
+export function buildCurrentWeatherCard(actual, { provinceId = null } = {}) {
+  const list = Array.isArray(actual?.provinces) ? actual.provinces : null;
+  if (!list) return null;
+  const freshness = CURRENT_FRESHNESS[actual.freshness] ?? 'Vigencia desconocida';
+  const mins = Number.isInteger(actual.interval_minutes) && actual.interval_minutes > 0 ? actual.interval_minutes : null;
+  const rainLabel = mins ? `Lluvia (últimos ${mins} min)` : 'Lluvia reciente';
+  const meta = createEl('p', { className: 't-body-sm text-muted tabular-nums' }, [
+    `Válido: ${formatLimaDateTime(actual.valid_at)} · ${freshness}`,
+  ]);
+  const note = createEl('p', { className: 't-body-sm text-muted current-note' }, [
+    'Estimación de modelo (Open-Meteo), no medición de estación. Información referencial.',
+  ]);
+
+  if (provinceId) {
+    const p = list.find((x) => x.id === provinceId);
+    if (!p) return null;
+    const item = (label, value) => [createEl('dt', {}, [label]), createEl('dd', { className: 'tabular-nums' }, [value])];
+    return createEl('section', { className: 'card current-card mt-3', 'aria-labelledby': 'current-title' }, [
+      createEl('h2', { className: 't-title-lg', id: 'current-title' }, [`Ahora en ${p.capital ?? p.name}`]),
+      meta,
+      createEl('dl', { className: 'current-dl' }, [
+        ...item(rainLabel, formatMeasure(p.precipitation_mm, 'mm')),
+        ...item('Temperatura', formatMeasure(p.temperature_c, '°C')),
+        ...item('Humedad relativa', formatMeasure(p.relative_humidity_pct, '%', 0)),
+        ...item('Nubosidad', formatMeasure(p.cloud_cover_pct, '%', 0)),
+        ...item('Viento', formatMeasure(p.wind_speed_kmh, 'km/h')),
+      ]),
+      note,
+    ]);
+  }
+
+  const rows = list.map((p) =>
+    createEl('tr', {}, [
+      createEl('th', { scope: 'row' }, [
+        createEl('a', { href: `provincias.html?id=${encodeURIComponent(p.id)}` }, [p.name]),
+      ]),
+      createEl('td', { className: 'tabular-nums' }, [formatMeasure(p.precipitation_mm, 'mm')]),
+      createEl('td', { className: 'tabular-nums' }, [formatMeasure(p.temperature_c, '°C')]),
+      createEl('td', { className: 'tabular-nums' }, [formatMeasure(p.relative_humidity_pct, '%', 0)]),
+      createEl('td', { className: 'tabular-nums' }, [formatMeasure(p.wind_speed_kmh, 'km/h')]),
+    ]),
+  );
+  return createEl('section', { className: 'card current-card', 'aria-labelledby': 'current-title' }, [
+    createEl('h2', { className: 't-title-lg', id: 'current-title' }, ['Ahora en Ayacucho']),
+    meta,
+    createEl('div', { className: 'table-wrap mt-3', tabindex: '0', role: 'region', 'aria-label': 'Clima actual por provincia' }, [
+      createEl('table', { className: 'data-table' }, [
+        createEl('thead', {}, [
+          createEl('tr', {}, [
+            createEl('th', { scope: 'col' }, ['Provincia']),
+            createEl('th', { scope: 'col' }, [rainLabel]),
+            createEl('th', { scope: 'col' }, ['Temperatura']),
+            createEl('th', { scope: 'col' }, ['Humedad']),
+            createEl('th', { scope: 'col' }, ['Viento']),
+          ]),
+        ]),
+        createEl('tbody', {}, rows),
+      ]),
+    ]),
+    note,
+  ]);
+}

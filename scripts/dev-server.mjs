@@ -367,12 +367,21 @@ const server = http.createServer(async (req, res) => {
   if (
     pathname.startsWith('/api/v1/') ||
     pathname === '/api/v2/analisis' ||
+    pathname === '/api/v2/actual' ||
     pathname === '/transparencia' ||
     pathname === '/health' ||
     pathname === '/ready'
   ) {
     if (req.method !== 'GET' && req.method !== 'OPTIONS') {
       return sendJson(req, res, 405, { error: { code: 'method_not_allowed', message: 'Solo GET permitido' } });
+    }
+    if (pathname === '/api/v2/actual') {
+      // Clima actual (ADR 0040): fixture generado por silma-core (`contract_dump`, datos SINTÉTICOS).
+      // Sin fixture (modo live-dev) o con sin_datos/caducado: 503, igual que la API sin dato guardado.
+      if (FIXTURE_MODE === 'vigente') {
+        return sendJson(req, res, 200, JSON.parse(fs.readFileSync(path.join(FIXTURES_DIR, 'vigente__actual.json'), 'utf8')));
+      }
+      return sendJson(req, res, 503, { error: { code: 'current_unavailable', message: 'Clima actual todavía no disponible' } });
     }
     const snap = await getSnapshot();
     if (pathname === '/api/v2/analisis') {

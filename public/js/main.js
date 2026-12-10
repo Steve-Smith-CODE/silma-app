@@ -7,6 +7,7 @@ import { createThemeManager } from './theme/theme.js';
 import { createMapController } from './modules/map-controller.js';
 import { mountShell } from './components/shell.js';
 import {
+  buildCurrentWeatherCard,
   buildEmptyState,
   buildEnsoPill,
   buildHourly24hCard,
@@ -114,10 +115,11 @@ function initInicio() {
 
   async function load() {
     try {
-      const [geo, v2, polygons] = await Promise.all([
+      const [geo, v2, polygons, actual] = await Promise.all([
         apiClient.getMapa(),
         apiClient.getAnalisisV2().catch(() => null),
         loadAyacuchoPolygons(),
+        apiClient.getActual().catch(() => null),
       ]);
       shell.clearSnackbar();
       shell.updateTimestamp(geo.metadata);
@@ -127,6 +129,12 @@ function initInicio() {
       const summary = summarizeProvinces(provinces, geo.metadata);
       if (heroHost) replaceChildrenSafe(heroHost, [buildWeatherHero(summary, geo.metadata, v2)]);
       replaceChildrenSafe(kpiGrid, buildKpiCards(summary, geo.metadata));
+      const currentHost = document.getElementById('current-host');
+      if (currentHost) {
+        const card = buildCurrentWeatherCard(actual);
+        currentHost.hidden = !card;
+        replaceChildrenSafe(currentHost, card ? [card] : []);
+      }
 
       mapCtrl?.update(geo);
       if (polygons) mapCtrl?.setPolygons(polygons);
@@ -425,10 +433,11 @@ function initDetalleProvincia(id) {
 
   async function load() {
     try {
-      const [res, v2, polygons] = await Promise.all([
+      const [res, v2, polygons, actual] = await Promise.all([
         apiClient.getProvincia(id),
         apiClient.getAnalisisV2().catch(() => null),
         loadAyacuchoPolygons(),
+        apiClient.getActual().catch(() => null),
       ]);
       const p = res.province;
       const meta = res.metadata;
@@ -548,6 +557,8 @@ function initDetalleProvincia(id) {
       const timelineCard = buildTimeline14dCard(v2Prov);
 
       const blocks = [hero];
+      const currentCard = buildCurrentWeatherCard(actual, { provinceId: p.id });
+      if (currentCard) blocks.push(currentCard);
       if (hourlyCard) blocks.push(hourlyCard);
       if (timelineCard) blocks.push(timelineCard);
       blocks.push(createEl('div', { className: 'detail-grid mt-4' }, [multipointCard, locationCard, thresholdCard, hydroCard]));

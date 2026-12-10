@@ -142,6 +142,7 @@ export function createApiClient({
     getAlertas: (o) => request('/api/v1/alertas', validators.alertas, o),
     getUmbrales: (o) => request('/api/v1/umbrales', validators.any, o),
     getTransparencia: (o) => request('/transparencia', validators.any, o),
+    getActual: (o) => request('/api/v2/actual', validators.any, o),
     getAnalisisV2: (o) => request('/api/v2/analisis', validators.any, { timeoutMs: 20_000, ...o }),
     _cache: cache,
   };
